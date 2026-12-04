@@ -18,6 +18,8 @@ try:
         detect_column_types,
         clean_data,
         check_column_choices,
+        classify_columns,
+        rank_amount_columns,
         calculate_kpis,
         get_summary_stats,
         create_trend_chart,
@@ -33,6 +35,8 @@ except ImportError:
         detect_column_types,
         clean_data,
         check_column_choices,
+        classify_columns,
+        rank_amount_columns,
         calculate_kpis,
         get_summary_stats,
         create_trend_chart,
@@ -228,60 +232,81 @@ def render_upload_section():
     return uploaded_file
 
 
+NO_COLUMN = "Select column"
+
+
+def _first_match(guesses: list, allowed: list, fallback):
+    """First guessed column that is allowed in this dropdown, else fallback."""
+    for col in guesses:
+        if col in allowed:
+            return col
+    return fallback
+
+
 def render_column_mapping(df: pd.DataFrame, detected: dict):
-    """Render column type mapping interface."""
-    col1, col2, col3, col4 = st.columns(4)
+    """
+    Column dropdowns. Each one only lists columns that fit its role
+    (numbers for Amount, dates for Date, text for Category and Entity), so a
+    wrong pick like a date as the amount isn't possible. The automatic
+    guesses are shown in one line; the dropdowns sit in a collapsed section
+    for correcting a wrong guess.
+    """
+    kinds = classify_columns(df)
+    amount_options = kinds['amount']
+    date_options = [NO_COLUMN] + kinds['date']
+    text_options = [NO_COLUMN] + kinds['text']
 
-    with col1:
-        date_options = ["Select column"] + list(df.columns)
-        default_date = detected['date'][0] if detected['date'] else "Select column"
-        date_idx = date_options.index(default_date) if default_date in date_options else 0
+    if not amount_options:
+        st.error("⚠️ No column of numbers was found. D.A.T.A. needs one column of "
+                 "amounts (for example 1200.50, $1,200.50 or (45.50)).")
+        return {'date': None, 'amount': None, 'category': None, 'entity': None}
 
-        date_col = st.selectbox(
-            "Date Column",
-            options=date_options,
-            index=date_idx,
-        )
+    default_date = _first_match(detected['date'], date_options, NO_COLUMN)
+    amount_options = rank_amount_columns(amount_options, detected['amount'])
+    default_amount = amount_options[0]
+    default_cat = _first_match(detected['category'], text_options, NO_COLUMN)
+    default_entity = _first_match(
+        [c for c in detected['entity'] if c != default_cat], text_options, NO_COLUMN)
 
-    with col2:
-        amount_options = list(df.columns)
-        default_amount = detected['amount'][0] if detected['amount'] else amount_options[0]
-        amount_idx = amount_options.index(default_amount) if default_amount in amount_options else 0
+    # Widget keys tie the dropdowns to this file's columns, so loading a
+    # different file starts again from that file's own guesses.
+    sig = str(hash(tuple(df.columns)))
+    summary = st.empty()
 
-        amount_col = st.selectbox(
-            "Amount Column",
-            options=amount_options,
-            index=amount_idx,
-        )
+    with st.expander("Columns used for the analysis (detected automatically; "
+                     "change only if a guess is wrong)", expanded=False):
+        st.caption("Each list only shows columns that fit: numbers for Amount, "
+                   "dates for Date, and text for Category and Entity.")
+        col1, col2, col3, col4 = st.columns(4)
+        with col1:
+            date_col = st.selectbox("Date Column", date_options,
+                                    index=date_options.index(default_date),
+                                    key=f"map_date_{sig}")
+        with col2:
+            amount_col = st.selectbox("Amount Column", amount_options,
+                                      index=amount_options.index(default_amount),
+                                      key=f"map_amount_{sig}")
+        with col3:
+            category_col = st.selectbox("Category Column", text_options,
+                                        index=text_options.index(default_cat),
+                                        key=f"map_category_{sig}")
+        with col4:
+            entity_col = st.selectbox("Entity Column", text_options,
+                                      index=text_options.index(default_entity),
+                                      key=f"map_entity_{sig}")
 
-    with col3:
-        category_options = ["Select column"] + list(df.columns)
-        default_cat = detected['category'][0] if detected['category'] else "Select column"
-        cat_idx = category_options.index(default_cat) if default_cat in category_options else 0
-
-        category_col = st.selectbox(
-            "Category Column",
-            options=category_options,
-            index=cat_idx,
-        )
-
-    with col4:
-        entity_options = ["Select column"] + list(df.columns)
-        default_entity = detected['entity'][0] if detected['entity'] else "Select column"
-        entity_idx = entity_options.index(default_entity) if default_entity in entity_options else 0
-
-        entity_col = st.selectbox(
-            "Entity Column",
-            options=entity_options,
-            index=entity_idx,
-        )
-
-    return {
-        'date': date_col if date_col != "Select column" else None,
+    columns = {
+        'date': date_col if date_col != NO_COLUMN else None,
         'amount': amount_col,
-        'category': category_col if category_col != "Select column" else None,
-        'entity': entity_col if entity_col != "Select column" else None,
+        'category': category_col if category_col != NO_COLUMN else None,
+        'entity': entity_col if entity_col != NO_COLUMN else None,
     }
+    shown = lambda c: f"**{c}**" if c else "*none*"
+    summary.markdown(
+        f"Using: Date {shown(columns['date'])} · Amount {shown(columns['amount'])} · "
+        f"Category {shown(columns['category'])} · Entity {shown(columns['entity'])}"
+    )
+    return columns
 
 
 def render_kpi_card(label: str, value: str, change: str = None, is_positive: bool = True, mono: bool = False):
@@ -551,9 +576,11 @@ of fictional vendors. None of it is real company data.
 1. **Load data:** upload your file, or click **Load Sample Data** to try it
    with 500 made-up transactions.
 2. **Check the columns:** the app guesses which column is the date, amount,
-   category and entity from the column names and contents. If a guess is
-   wrong, pick the right column in that dropdown. Leave Date, Category or
-   Entity on *Select column* if your file doesn't have one.
+   category and entity and shows its picks in a "Using:" line. If a guess
+   is wrong, open **Columns used for the analysis** and choose another.
+   Each list only offers columns that fit (numbers for Amount, dates for
+   Date, text for Category and Entity). Leave a dropdown on *Select column*
+   if your file doesn't have that kind of column.
 3. **Click Analyze Data:** you'll see totals (inflows, outflows, net,
    average and median), then charts in three tabs: **Trends** (by month),
    **Breakdown** (by category) and **Top Entities** (largest vendors or
