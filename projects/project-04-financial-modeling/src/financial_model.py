@@ -469,7 +469,6 @@ RATIO_DEFINITIONS = {
     "Debt / EBITDA": "Total loan balance / EBITDA",
     "Interest coverage": "EBIT / interest expense (n/m when interest < $5K)",
     "Liabilities / equity": "Total liabilities / owner's equity",
-    "Return on equity": "Net income / average owner's equity",
     "Return on assets": "Net income / average total assets",
 }
 
@@ -499,11 +498,9 @@ def build_ratios(income, balance):
             "Liabilities / equity": b["Total liabilities"] / b["Owner's equity"],
         }
         if j == 0:
-            r["Return on equity"] = float("nan")
             r["Return on assets"] = float("nan")
         else:
             p = balance[cols[j - 1]]
-            r["Return on equity"] = i_["Net income"] / ((b["Owner's equity"] + p["Owner's equity"]) / 2)
             r["Return on assets"] = i_["Net income"] / ((b["Total assets"] + p["Total assets"]) / 2)
         out[c] = r
     return pd.DataFrame(out)

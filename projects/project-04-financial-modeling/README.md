@@ -81,7 +81,7 @@ Base case ratios, Y1 FY2024 / Y5 FY2028: current ratio 2.87x / 4.30x, days cash 
 - **Current ratio rises in Year 5** because the loan is paid off (month 57). The model leaves out
   sales tax payable, gift-card balances and other accruals a real restaurant carries, so its
   liquidity ratios read higher than they would in practice.
-- **Return on equity is high** because book equity is small: excess cash is distributed and the
+- **Return on assets is high** because total assets are small: excess cash is distributed and the
   fixed assets are mostly depreciated. It describes a small owner-operated business, not exceptional
   performance.
 - **Tax** is a flat 25% presented as if the restaurant were taxed as a corporation. For an LLC or
