@@ -146,7 +146,7 @@ def calculate_kpis(df: pd.DataFrame, amount_col: str) -> Dict[str, any]:
             'std': 0,
         }
 
-    # Separate positive (revenue) and negative (expenses)
+    # Separate positive amounts (inflows) and negative amounts (outflows)
     positive = amounts[amounts > 0]
     negative = amounts[amounts < 0]
 
@@ -429,13 +429,15 @@ def create_monthly_comparison_chart(df: pd.DataFrame, date_col: str,
 
 
 def format_currency(value: float) -> str:
-    """Format a number as currency."""
-    if abs(value) >= 1_000_000:
-        return f"${value/1_000_000:,.1f}M"
-    elif abs(value) >= 1_000:
-        return f"${value/1_000:,.1f}K"
+    """Format a number as currency, with the minus sign before the $ (-$4.1K)."""
+    sign = "-" if value < 0 else ""
+    value = abs(value)
+    if value >= 1_000_000:
+        return f"{sign}${value/1_000_000:,.1f}M"
+    elif value >= 1_000:
+        return f"{sign}${value/1_000:,.1f}K"
     else:
-        return f"${value:,.0f}"
+        return f"{sign}${value:,.0f}"
 
 
 def generate_summary_report(df: pd.DataFrame, amount_col: str,
@@ -447,8 +449,8 @@ def generate_summary_report(df: pd.DataFrame, amount_col: str,
 
     report_data = [
         {'Metric': 'Total Amount', 'Value': f"${kpis['total']:,.2f}"},
-        {'Metric': 'Total Positive (Revenue)', 'Value': f"${kpis['total_positive']:,.2f}"},
-        {'Metric': 'Total Negative (Expenses)', 'Value': f"${kpis['total_negative']:,.2f}"},
+        {'Metric': 'Inflows (positive amounts)', 'Value': f"${kpis['total_positive']:,.2f}"},
+        {'Metric': 'Outflows (negative amounts)', 'Value': f"${kpis['total_negative']:,.2f}"},
         {'Metric': 'Average Transaction', 'Value': f"${kpis['average']:,.2f}"},
         {'Metric': 'Median Transaction', 'Value': f"${kpis['median']:,.2f}"},
         {'Metric': 'Minimum', 'Value': f"${kpis['min']:,.2f}"},

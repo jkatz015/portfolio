@@ -1,7 +1,7 @@
 ---
 title: "Pizza Sales Revenue Forecasting"
-author: "Jonathan Katz"
-date: "`r Sys.Date()`"
+author: "Jonathan Katzmark"
+date: "November 2025"
 output:
   html_document:
     toc: true
@@ -156,11 +156,11 @@ missing_dates <- date_range[!date_range %in% daily_revenue$order_date]
 
 cat("Missing dates:", length(missing_dates), "\n")
 
-# If there are missing dates, fill them with 0 or interpolate
+# Keep days with no sales on the calendar as missing (NA), not 0, so the
+# 7-day cycle stays aligned with real weekdays and errors aren't divided by 0
 if (length(missing_dates) > 0) {
   complete_dates <- tibble(order_date = date_range) %>%
-    left_join(daily_revenue, by = "order_date") %>%
-    mutate(revenue = replace_na(revenue, 0))
+    left_join(daily_revenue, by = "order_date")
   daily_revenue <- complete_dates
 }
 
@@ -227,8 +227,8 @@ forecast_table %>%
 ```
 
 ```{r forecast-totals}
-total_forecast <- sum(forecast_result$mean)
-total_actual <- sum(test_data)
+total_forecast <- sum(forecast_result$mean[!is.na(test_data)])  # open days only, to compare like with like
+total_actual <- sum(test_data, na.rm = TRUE)
 
 cat("\n7-Day Totals:\n")
 cat("- Forecasted revenue: $", comma(round(total_forecast, 2)), "\n")
@@ -243,11 +243,11 @@ cat("- Difference: $", comma(round(total_actual - total_forecast, 2)),
 
 ```{r accuracy-metrics}
 # Calculate accuracy metrics
-errors <- test_data - forecast_result$mean
+errors <- test_data - forecast_result$mean  # NA on days the restaurant was closed
 
-mae <- mean(abs(errors))
-rmse <- sqrt(mean(errors^2))
-mape <- mean(abs(errors / test_data)) * 100
+mae <- mean(abs(errors), na.rm = TRUE)
+rmse <- sqrt(mean(errors^2, na.rm = TRUE))
+mape <- mean(abs(errors / test_data), na.rm = TRUE) * 100
 
 accuracy_table <- tibble(
   Metric = c("MAE (Mean Absolute Error)", "RMSE (Root Mean Square Error)", "MAPE (Mean Absolute % Error)"),

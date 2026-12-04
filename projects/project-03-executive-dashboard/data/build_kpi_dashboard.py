@@ -1,26 +1,28 @@
 """
 Executive KPI Dashboard Generator
 =================================
-Generates an interactive HTML dashboard from Superstore data.
+Generates a one-page HTML dashboard (index.html) from the Superstore data.
+Run prep_data.py first.
 
-Usage:
-    python build_kpi_dashboard.py
+Usage (from the repo root):
+    python projects/project-03-executive-dashboard/data/build_kpi_dashboard.py
 
 Output:
-    - ../reports/executive_dashboard.html
-    - ../reports/kpi_metrics.csv
+    - ../index.html
+    - ../reports/kpi_metrics.csv, region_metrics.csv, category_metrics.csv
 """
 
 import pandas as pd
-import numpy as np
-from datetime import datetime
 from pathlib import Path
 
+DATA_DIR = Path(__file__).resolve().parent
+PROJECT_DIR = DATA_DIR.parent
+
 # Load prepared data
-df = pd.read_csv('superstore_tableau_ready.csv')
+df = pd.read_csv(DATA_DIR / 'superstore_prepped.csv')
 df['Order Date'] = pd.to_datetime(df['Order Date'])
 
-print(f"Building KPI Dashboard from {len(df):,} records...")
+print(f"Building KPI Dashboard from {len(df):,} order lines...")
 
 # ============================================================
 # CALCULATE KPIs
@@ -34,7 +36,7 @@ total_customers = df['Customer ID'].nunique()
 avg_order_value = total_revenue / total_orders
 overall_margin = (total_profit / total_revenue) * 100
 
-# Year-over-Year comparison (using most recent full year)
+# Year-over-Year comparison (most recent year in the data vs the year before it)
 years = sorted(df['Year'].unique())
 current_year = years[-1]
 prior_year = years[-2] if len(years) > 1 else current_year
@@ -111,20 +113,20 @@ ship_mode_metrics = ship_mode_metrics.sort_values('Revenue', ascending=False)
 # ============================================================
 
 def format_currency(val):
-    if val >= 1_000_000:
-        return f"${val/1_000_000:.1f}M"
-    elif val >= 1_000:
-        return f"${val/1_000:.1f}K"
+    sign = '-' if val < 0 else ''
+    a = abs(val)
+    if a >= 1_000_000:
+        return f"{sign}${a/1_000_000:.1f}M"
+    elif a >= 1_000:
+        return f"{sign}${a/1_000:.1f}K"
     else:
-        return f"${val:,.0f}"
+        return f"{sign}${a:,.0f}"
 
-def format_number(val):
-    if val >= 1_000_000:
-        return f"{val/1_000_000:.1f}M"
-    elif val >= 1_000:
-        return f"{val/1_000:.1f}K"
-    else:
-        return f"{val:,.0f}"
+def format_days(val):
+    # Same Day orders average 0.04 days; show that as "<0.1" rather than "0.0"
+    if 0 < val < 0.05:
+        return "&lt;0.1"
+    return f"{val:.1f}"
 
 def trend_indicator(val):
     if val > 0:
@@ -154,6 +156,47 @@ def create_bar_chart(data, value_col, label_col, max_val=None):
     html += '</div>'
     return html
 
+def create_trend_svg(data):
+    """Monthly revenue line chart as inline SVG (data = rows with Year, Month, Revenue)."""
+    w, h = 900, 280
+    left, right, top, bottom = 70, 20, 15, 35
+    pw, ph = w - left - right, h - top - bottom
+    n = len(data)
+    vals = data['Revenue'].tolist()
+    ymax = max(vals)
+    step = 10 ** (len(str(int(ymax))) - 1) / 2
+    ymax = (int(ymax // step) + 1) * step
+
+    def xy(i, v):
+        x = left + (pw * i / (n - 1) if n > 1 else 0)
+        y = top + ph * (1 - v / ymax)
+        return x, y
+
+    pts = [xy(i, v) for i, v in enumerate(vals)]
+    line = ' '.join(f'{x:.1f},{y:.1f}' for x, y in pts)
+    area = f'{left},{top + ph} ' + line + f' {pts[-1][0]:.1f},{top + ph}'
+    svg = [f'<svg viewBox="0 0 {w} {h}" width="100%" role="img" '
+           f'aria-label="Monthly revenue, {years[0]} to {years[-1]}" style="max-width:100%;height:auto">']
+    for k in range(5):
+        v = ymax * k / 4
+        y = top + ph * (1 - k / 4)
+        svg.append(f'<line x1="{left}" y1="{y:.1f}" x2="{w-right}" y2="{y:.1f}" stroke="#e0e0e0" stroke-width="1"/>')
+        svg.append(f'<text x="{left-8}" y="{y+4:.1f}" text-anchor="end" font-size="12" fill="#666">{format_currency(v)}</text>')
+    svg.append(f'<polygon points="{area}" fill="#e8f5e9"/>')
+    svg.append(f'<polyline points="{line}" fill="none" stroke="#4CAF50" stroke-width="2.5" stroke-linejoin="round"/>')
+    for i, ((x, y), (_, r)) in enumerate(zip(pts, data.iterrows())):
+        svg.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.5" fill="#4CAF50">'
+                   f'<title>{int(r["Year"])}-{int(r["Month"]):02d}: {format_currency(r["Revenue"])}</title></circle>')
+        if int(r['Month']) == 1:
+            svg.append(f'<text x="{x:.1f}" y="{h-10}" text-anchor="middle" font-size="12" fill="#666">{int(r["Year"])}</text>')
+    svg.append('</svg>')
+    return ''.join(svg)
+
+trend_svg = create_trend_svg(monthly)
+peak = monthly.loc[monthly['Revenue'].idxmax()]
+trend_note = (f"Peak month: {int(peak['Year'])}-{int(peak['Month']):02d} "
+              f"({format_currency(peak['Revenue'])}). Hover a point for the month's value.")
+
 # Region chart data
 region_chart_data = region_metrics.reset_index()
 
@@ -163,13 +206,16 @@ category_chart_data = category_metrics.reset_index()
 # Segment chart data
 segment_chart_data = segment_metrics.reset_index()
 
+# Order lines (rows) in the data
+n_lines = len(df)
+
 html = f"""
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive Finance Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Executive Sales &amp; Profit Dashboard</title>
     <style>
         * {{
             margin: 0;
@@ -209,10 +255,53 @@ html = f"""
             font-size: 1.1em;
         }}
 
+        .back-link {{
+            display: inline-block;
+            color: #388e3c;
+            text-decoration: none;
+            margin-bottom: 10px;
+        }}
+
+        .back-link:hover {{
+            text-decoration: underline;
+        }}
+
+        .byline {{
+            color: #666;
+            margin-top: 6px;
+        }}
+
+        .intro {{
+            max-width: 800px;
+            margin: 15px auto 0;
+            color: #444;
+            line-height: 1.5;
+        }}
+
         .timestamp {{
-            color: #999;
+            color: #666;
             font-size: 0.9em;
             margin-top: 10px;
+        }}
+
+        .timestamp a, .footer a, .definitions a {{
+            color: #388e3c;
+        }}
+
+        .definitions {{
+            font-size: 0.9em;
+            color: #444;
+            line-height: 1.6;
+        }}
+
+        .definitions p {{
+            margin-bottom: 6px;
+        }}
+
+        .note {{
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 12px;
         }}
 
         /* KPI Cards */
@@ -413,9 +502,15 @@ html = f"""
 <body>
     <div class="dashboard">
         <div class="header">
-            <h1>Executive Finance Dashboard</h1>
-            <div class="subtitle">Financial Performance Overview | {years[0]} - {years[-1]}</div>
-            <div class="timestamp">Generated: {datetime.now().strftime('%B %d, %Y at %I:%M %p')}</div>
+            <a class="back-link" href="../../">&larr; Back to portfolio</a>
+            <h1>Executive Sales &amp; Profit Dashboard</h1>
+            <div class="subtitle">Sales and profitability overview | {years[0]}&ndash;{years[-1]}</div>
+            <div class="byline">Jonathan Katzmark</div>
+            <p class="intro">A one-page executive view of a retailer's sales and profitability: headline numbers,
+            how revenue has moved month to month, which regions and product categories earn the most profit,
+            and who the biggest customers and products are.</p>
+            <div class="timestamp">Data: <a href="https://www.kaggle.com/datasets/vivek468/superstore-dataset-final">Kaggle Superstore dataset</a>
+            ({years[0]}&ndash;{years[-1]}, {n_lines:,} order lines)</div>
         </div>
 
         <!-- KPI Cards -->
@@ -423,33 +518,53 @@ html = f"""
             <div class="kpi-card">
                 <div class="kpi-label">Total Revenue</div>
                 <div class="kpi-value">{format_currency(total_revenue)}</div>
-                <div class="kpi-subtext">{trend_indicator(yoy_growth)} YoY</div>
+                <div class="kpi-subtext">{trend_indicator(yoy_growth)} {current_year} vs {prior_year}</div>
+                <div class="kpi-subtext">{current_year}: {format_currency(cy_revenue)}</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Total Profit</div>
                 <div class="kpi-value">{format_currency(total_profit)}</div>
-                <div class="kpi-subtext">{trend_indicator(profit_yoy)} YoY</div>
+                <div class="kpi-subtext">{trend_indicator(profit_yoy)} {current_year} vs {prior_year}</div>
+                <div class="kpi-subtext">{current_year}: {format_currency(cy_profit)}</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">Gross Margin</div>
+                <div class="kpi-label">Profit Margin</div>
                 <div class="kpi-value">{overall_margin:.1f}%</div>
-                <div class="kpi-subtext">Target: 15%</div>
+                <div class="kpi-subtext">Profit &divide; sales</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Total Orders</div>
-                <div class="kpi-value">{format_number(total_orders)}</div>
+                <div class="kpi-value">{total_orders:,}</div>
                 <div class="kpi-subtext">{total_customers:,} customers</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Avg Order Value</div>
-                <div class="kpi-value">${avg_order_value:.0f}</div>
-                <div class="kpi-subtext">Per transaction</div>
+                <div class="kpi-value">${avg_order_value:,.0f}</div>
+                <div class="kpi-subtext">Per order</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Avg Ship Days</div>
                 <div class="kpi-value">{avg_ship_days:.1f}</div>
-                <div class="kpi-subtext">Order to delivery</div>
+                <div class="kpi-subtext">Order to ship</div>
             </div>
+        </div>
+
+        <!-- Definitions -->
+        <div class="section definitions">
+            <p><strong>Profit Margin</strong> = total profit &divide; total sales. The dataset has no cost of goods,
+            so this is profit as a share of sales, not a gross margin.</p>
+            <p><strong>Ship Days</strong> = ship date minus order date (how long an order waits before it ships;
+            delivery dates are not in the data).</p>
+            <p><strong>Revenue</strong> = the dataset's Sales column. <strong>Orders</strong> are distinct order IDs;
+            the data has {n_lines:,} order lines across {total_orders:,} orders.
+            <strong>YoY</strong> compares {current_year} with {prior_year}.</p>
+        </div>
+
+        <!-- Revenue Trend -->
+        <div class="section">
+            <h2>Monthly Revenue Trend</h2>
+            {trend_svg}
+            <div class="note">{trend_note}</div>
         </div>
 
         <!-- Revenue Breakdown -->
@@ -466,6 +581,13 @@ html = f"""
                 <h2>Revenue by Segment</h2>
                 {create_bar_chart(segment_chart_data, 'Revenue', 'Segment')}
             </div>
+        </div>
+
+        <!-- Profit by Category -->
+        <div class="section">
+            <h2>Profit by Category</h2>
+            {create_bar_chart(category_chart_data.sort_values('Profit', ascending=False), 'Profit', 'Category')}
+            <div class="note">Technology and Office Supplies earn most of the profit; Furniture sells almost as much as either but earns far less profit (see Margin % below).</div>
         </div>
 
         <!-- Detailed Tables -->
@@ -607,7 +729,7 @@ html += """
                 <thead>
                     <tr>
                         <th>Ship Mode</th>
-                        <th class="text-right">Avg Days</th>
+                        <th class="text-right">Avg Days to Ship</th>
                         <th class="text-right">Orders</th>
                         <th class="text-right">Revenue</th>
                     </tr>
@@ -619,7 +741,7 @@ for mode, row in ship_mode_metrics.iterrows():
     html += f"""
                     <tr>
                         <td>{mode}</td>
-                        <td class="text-right">{row['Ship Days']:.1f}</td>
+                        <td class="text-right">{format_days(row['Ship Days'])}</td>
                         <td class="text-right">{int(row['Order ID']):,}</td>
                         <td class="text-right">{format_currency(row['Revenue'])}</td>
                     </tr>
@@ -631,8 +753,10 @@ html += f"""
         </div>
 
         <div class="footer">
-            <p>Executive Finance Dashboard | Data Period: {years[0]} - {years[-1]} | {len(df):,} transactions analyzed</p>
-            <p style="margin-top: 10px;">Built with Python | Portfolio Project</p>
+            <p>Margin % is shown in green above 10% and red below 5%. Orders in a breakdown count distinct orders in that group, so an order with items in several categories or regions appears in each. Data period: {years[0]}&ndash;{years[-1]} | {n_lines:,} order lines analyzed</p>
+            <p style="margin-top: 10px;">Built with Python (pandas) by Jonathan Katzmark |
+            <a href="https://github.com/jkatz015/portfolio/tree/main/projects/project-03-executive-dashboard">View the code on GitHub</a> |
+            <a href="../../">&larr; Back to portfolio</a></p>
         </div>
     </div>
 </body>
@@ -643,12 +767,12 @@ html += f"""
 # SAVE OUTPUTS
 # ============================================================
 
-output_dir = Path('../reports')
+output_dir = PROJECT_DIR / 'reports'
 output_dir.mkdir(parents=True, exist_ok=True)
 
-# Save HTML dashboard
-html_file = output_dir / 'executive_dashboard.html'
-with open(html_file, 'w') as f:
+# Save HTML dashboard (this is the live page)
+html_file = PROJECT_DIR / 'index.html'
+with open(html_file, 'w', encoding='utf-8') as f:
     f.write(html)
 print(f"Saved: {html_file}")
 
@@ -657,13 +781,13 @@ kpi_data = {
     'Metric': [
         'Total Revenue',
         'Total Profit',
-        'Gross Margin %',
+        'Profit Margin %',
         'Total Orders',
         'Total Customers',
         'Avg Order Value',
-        'YoY Revenue Growth %',
-        'YoY Profit Growth %',
-        'Avg Ship Days'
+        f'YoY Revenue Growth % ({current_year} vs {prior_year})',
+        f'YoY Profit Growth % ({current_year} vs {prior_year})',
+        'Avg Ship Days (order to ship)'
     ],
     'Value': [
         f"${total_revenue:,.2f}",
@@ -690,7 +814,7 @@ print(f"Saved: {output_dir / 'category_metrics.csv'}")
 print(f"\n{'='*60}")
 print("DASHBOARD BUILD COMPLETE")
 print(f"{'='*60}")
-print(f"Records Analyzed: {len(df):,}")
+print(f"Order lines analyzed: {len(df):,}")
 print(f"Date Range: {years[0]} - {years[-1]}")
-print(f"Output Location: {output_dir.absolute()}")
+print(f"Output: {html_file.name} and reports/*.csv")
 print(f"{'='*60}")
