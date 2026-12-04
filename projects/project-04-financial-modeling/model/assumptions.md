@@ -162,7 +162,6 @@ is recorded on losses (none occur in these scenarios).
 | Debt / EBITDA | Loan balance / EBITDA |
 | Interest coverage | EBIT / interest; shown as n/m when interest is under $5,000 |
 | Liabilities / equity | Total liabilities / owner's equity |
-| Return on equity | Net income / average owner's equity |
 | Return on assets | Net income / average total assets |
 
 No external benchmark targets are used. Results are judged against the model's own base year and

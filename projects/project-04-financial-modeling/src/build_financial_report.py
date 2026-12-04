@@ -380,9 +380,9 @@ other accruals that a real restaurant carries, so its liquidity ratios read high
 would in practice.</li>
 <li><strong>Interest coverage</strong> is n/m (not meaningful) once interest falls below $5K a
 year as the loan winds down.</li>
-<li><strong>Return on equity and assets</strong> look very high because book equity and assets
-are small: the owner takes out excess cash and the fixed assets are mostly depreciated. They
-describe a small owner-operated business, not exceptional performance.</li>
+<li><strong>Return on assets</strong> looks very high because total assets are small: the owner
+takes out excess cash and the fixed assets are mostly depreciated. It describes a small
+owner-operated business, not exceptional performance.</li>
 </ul>
 </div>
 """)
