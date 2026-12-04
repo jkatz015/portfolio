@@ -10,7 +10,7 @@ I'm a business analyst focused on stakeholder communication: I'm the bridge betw
 | 2 | [Invoice Anomaly Detection](./projects/project-02-ap-automation/) | Rules that flag possible duplicate payments, unusual amounts and odd-timing invoices in accounts payable, measured against a dataset with planted anomalies | Python, pandas |
 | 3 | [Executive Sales & Profit Dashboard](./projects/project-03-executive-dashboard/) | A one-page view of four years of retail sales and profit by region, category and customer, with monthly trends | Python |
 | 4 | [Restaurant Financial Model](./projects/project-04-financial-modeling/) | A linked income statement, balance sheet and cash flow model for a fictional restaurant, with three scenarios and sensitivity tables | Python, Excel |
-| 5 | [D.A.T.A. — Dashboard & Analytics Tool for Accounting](./projects/project-05-DATA/) | A live web app: upload a spreadsheet of transactions and get cleaned data, KPIs and charts in seconds | Python, Streamlit, Plotly |
+| 5 | [D.A.T.A. — Dashboard & Analytics Tool for Accounting](./projects/project-05-DATA/) | A cloud tool an accounting department could use: log in from any browser, upload a transaction export, and get cleaned data, totals and charts in a few clicks | Python, Streamlit, Plotly |
 
 ## Contact
 

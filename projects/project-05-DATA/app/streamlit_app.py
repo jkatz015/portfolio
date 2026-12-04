@@ -511,6 +511,62 @@ def render_footer():
     st.caption("D.A.T.A. • Built with Streamlit • Part of [Financial Analytics Portfolio](https://jkatz015.github.io/portfolio/)")
 
 
+def render_how_to(expanded: bool):
+    """Short directions shown right after login."""
+    with st.expander("How to use D.A.T.A.", expanded=expanded):
+        st.markdown(
+            """
+**What this tool simulates**
+
+D.A.T.A. is a working example of a cloud tool an accounting department
+could use. It runs in the browser behind a login, so anyone on the team can
+open it from any computer with nothing to install, and everyone gets the
+same cleanup and the same numbers.
+
+It handles the first pass a staff accountant or financial analyst makes on
+a raw transaction export before a month-end review or budget meeting: clean
+up the formatting, total the money coming in and going out, look at it by
+month, by category and by vendor, and produce a summary to share. That work
+is usually done by hand in Excel; here it takes a few clicks.
+
+The **sample data** stands in for one year (2025) of a small business's
+transactions: 500 made-up entries, about 30% money coming in (customer
+payments of \\$5,000–\\$50,000) and 70% money going out (\\$100–\\$15,000
+for payroll, software, marketing, travel and other expenses) across a set
+of fictional vendors. None of it is real company data.
+
+**What your file needs**
+
+- A CSV or Excel file with **one row per transaction** (a bank export, a
+  general ledger download, an invoice list).
+- It can have **any number of columns**. Only one is required: a column of
+  **amounts**. Use negative numbers for money going out; `$1,200.00` and
+  `(45.50)` are understood.
+- Optional but useful: a **date** column (for monthly trends), a **category**
+  column (department, expense type) and an **entity** column (vendor or
+  customer). Any other columns are kept and shown in the data preview.
+
+**Steps**
+
+1. **Load data:** upload your file, or click **Load Sample Data** to try it
+   with 500 made-up transactions.
+2. **Check the columns:** the app guesses which column is the date, amount,
+   category and entity from the column names and contents. If a guess is
+   wrong, pick the right column in that dropdown. Leave Date, Category or
+   Entity on *Select column* if your file doesn't have one.
+3. **Click Analyze Data:** you'll see totals (inflows, outflows, net,
+   average and median), then charts in three tabs: **Trends** (by month),
+   **Breakdown** (by category) and **Top Entities** (largest vendors or
+   customers).
+4. **Export:** download the cleaned data (CSV), a summary table (CSV) or an
+   Excel report with several sheets.
+
+Uploading a new file clears the previous results. Files are processed in
+memory for your session only.
+"""
+        )
+
+
 def main():
     """Main application entry point."""
 
@@ -520,6 +576,9 @@ def main():
 
     # Render header
     render_header()
+
+    # Directions: open until the first analysis, then collapsed
+    render_how_to(expanded=not st.session_state.get('analyzed', False))
 
     st.markdown("---")
 
