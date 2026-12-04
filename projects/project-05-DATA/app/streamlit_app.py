@@ -17,6 +17,7 @@ try:
     from utils import (
         detect_column_types,
         clean_data,
+        check_column_choices,
         calculate_kpis,
         get_summary_stats,
         create_trend_chart,
@@ -31,6 +32,7 @@ except ImportError:
     from app.utils import (
         detect_column_types,
         clean_data,
+        check_column_choices,
         calculate_kpis,
         get_summary_stats,
         create_trend_chart,
@@ -594,8 +596,13 @@ def main():
         with col_analyze:
             if st.button("Analyze Data", use_container_width=True, type="primary"):
                 # Validate required columns
+                problem = (check_column_choices(df, columns['date'], columns['amount'])
+                           if columns['amount'] else None)
                 if not columns['amount']:
                     st.error("⚠️ Please select an Amount column to proceed with analysis.")
+                elif problem:
+                    st.error(f"⚠️ {problem}")
+                    _reset_analysis()  # don't leave earlier results on screen
                 else:
                     try:
                         with st.spinner("Processing your data..."):

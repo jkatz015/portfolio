@@ -102,16 +102,51 @@ def clean_data(df: pd.DataFrame, date_col: Optional[str] = None,
         df_clean['Month_Name'] = df_clean[date_col].dt.strftime('%b')
         df_clean['Year_Month'] = df_clean[date_col].dt.to_period('M').astype(str)
 
-    # Clean amount column if specified
+    # Clean amount column if specified. Always end up with a numeric column:
+    # dates, booleans or text that isn't money become blank (NaN) instead of
+    # crashing the KPI and chart steps later.
     if amount_col and amount_col in df_clean.columns:
-        # Remove currency symbols and commas
-        if df_clean[amount_col].dtype == 'object':
-            df_clean[amount_col] = df_clean[amount_col].replace(
+        col = df_clean[amount_col]
+        if pd.api.types.is_datetime64_any_dtype(col) or pd.api.types.is_bool_dtype(col):
+            df_clean[amount_col] = np.nan
+        elif not pd.api.types.is_numeric_dtype(col):
+            # Remove currency symbols and commas; (123.45) means negative
+            col = col.astype(str).replace(
                 r'[\$,€,£,¥]', '', regex=True
             ).replace(r'\(([0-9.]+)\)', r'-\1', regex=True)
-            df_clean[amount_col] = pd.to_numeric(df_clean[amount_col], errors='coerce')
+            df_clean[amount_col] = pd.to_numeric(col, errors='coerce')
 
     return df_clean
+
+
+def check_column_choices(df: pd.DataFrame, date_col: Optional[str],
+                         amount_col: str) -> Optional[str]:
+    """
+    Check the user's column picks before analysis.
+    Returns a plain-English problem description, or None if the picks work.
+    """
+    if date_col and date_col == amount_col:
+        return (f"'{amount_col}' is selected as both the Date and the Amount column. "
+                "Pick a column of numbers for Amount.")
+
+    if date_col:
+        d = df[date_col]
+        if pd.api.types.is_numeric_dtype(d) and not pd.api.types.is_datetime64_any_dtype(d):
+            return (f"'{date_col}' contains numbers, not dates. "
+                    "Pick a column of dates for Date, or leave it blank.")
+
+    col = df[amount_col]
+    if pd.api.types.is_datetime64_any_dtype(col):
+        return (f"'{amount_col}' contains dates, not amounts. "
+                "Pick a column of numbers for Amount.")
+
+    cleaned = clean_data(df[[amount_col]], amount_col=amount_col)[amount_col]
+    share_numeric = cleaned.notna().mean() if len(cleaned) else 0
+    if share_numeric < 0.5:
+        return (f"'{amount_col}' doesn't look like an amount column: only "
+                f"{share_numeric:.0%} of its values are numbers. "
+                "Pick a column of numbers for Amount.")
+    return None
 
 
 def calculate_kpis(df: pd.DataFrame, amount_col: str) -> Dict[str, any]:
