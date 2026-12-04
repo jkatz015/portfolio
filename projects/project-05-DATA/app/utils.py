@@ -4,6 +4,7 @@ Dashboard & Analytics Tool for Accounting
 Data processing, analysis, and chart generation
 """
 
+import warnings
 import pandas as pd
 import numpy as np
 from typing import Tuple, Optional, Dict, List
@@ -119,6 +120,76 @@ def clean_data(df: pd.DataFrame, date_col: Optional[str] = None,
     return df_clean
 
 
+def classify_columns(df: pd.DataFrame, sample_size: int = 500,
+                     threshold: float = 0.8) -> Dict[str, List[str]]:
+    """
+    Sort columns by what they contain, so each dropdown only offers columns
+    that can fill that role:
+      'amount' - numbers (including text like "$1,200.00" or "(45.50)")
+      'date'   - dates
+      'text'   - everything else (labels such as category or vendor names)
+    A column counts as numbers or dates when at least `threshold` of its
+    non-blank values (in the first `sample_size` rows) convert cleanly.
+    """
+    groups = {'amount': [], 'date': [], 'text': []}
+    sample = df.head(sample_size)
+
+    for col in df.columns:
+        s = sample[col]
+        # Blank cells (empty or spaces) don't count for or against a column:
+        # bank exports often leave Debit blank on credit rows and vice versa.
+        values = s.replace(r'^\s*$', np.nan, regex=True).dropna() if s.dtype == 'object' else s.dropna()
+
+        if len(values) == 0:
+            groups['text'].append(col)      # entirely blank: never an amount
+            continue
+        if pd.api.types.is_datetime64_any_dtype(s):
+            groups['date'].append(col)
+            continue
+        if pd.api.types.is_bool_dtype(s):
+            groups['text'].append(col)
+            continue
+        if pd.api.types.is_numeric_dtype(s):
+            groups['amount'].append(col)
+            continue
+
+        # Text column: is it really money, dates, or labels?
+        as_money = clean_data(values.to_frame(col), amount_col=col)[col]
+        if as_money.notna().mean() >= threshold:
+            groups['amount'].append(col)
+            continue
+
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            as_dates = pd.to_datetime(values.astype(str), errors='coerce', format='mixed')
+        if as_dates.notna().mean() >= threshold:
+            groups['date'].append(col)
+        else:
+            groups['text'].append(col)
+
+    return groups
+
+
+MONEY_WORDS = ['amount', 'amt', 'total', 'net', 'debit', 'credit', 'revenue', 'sales',
+               'expense', 'cost', 'price', 'value', 'payment', 'balance', 'profit', 'paid']
+ID_WORDS = ['#', 'id', 'number', 'num', 'no.', 'check', 'invoice', 'zip', 'phone', 'code', 'year']
+
+
+def rank_amount_columns(columns: List[str], guesses: List[str]) -> List[str]:
+    """
+    Order Amount candidates so the best first guess comes first: names with
+    money words, then the original keyword guesses, then other numbers, and
+    ID-like columns (check numbers, invoice numbers, years) last.
+    """
+    def score(col):
+        name = col.lower()
+        words = name.replace('_', ' ').replace('-', ' ').split()
+        is_id = any(w in name for w in ['#']) or any(w in ID_WORDS for w in words)
+        has_money = any(w in name for w in MONEY_WORDS)
+        return (is_id, not has_money, col not in guesses)
+    return sorted(columns, key=score)
+
+
 def check_column_choices(df: pd.DataFrame, date_col: Optional[str],
                          amount_col: str) -> Optional[str]:
     """
@@ -140,7 +211,11 @@ def check_column_choices(df: pd.DataFrame, date_col: Optional[str],
         return (f"'{amount_col}' contains dates, not amounts. "
                 "Pick a column of numbers for Amount.")
 
-    cleaned = clean_data(df[[amount_col]], amount_col=amount_col)[amount_col]
+    raw = df[amount_col]
+    if raw.dtype == 'object':
+        raw = raw.replace(r'^\s*$', np.nan, regex=True)   # blanks don't count
+    raw = raw.dropna()
+    cleaned = clean_data(raw.to_frame(amount_col), amount_col=amount_col)[amount_col]
     share_numeric = cleaned.notna().mean() if len(cleaned) else 0
     if share_numeric < 0.5:
         return (f"'{amount_col}' doesn't look like an amount column: only "
