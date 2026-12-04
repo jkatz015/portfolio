@@ -159,6 +159,36 @@
             color: #666;
         }
 
+        .back-link {
+            display: block;
+            text-align: left;
+            margin-bottom: 20px;
+            color: #388e3c;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .author {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        .author a {
+            color: #388e3c;
+        }
+
+        .quick-start {
+            font-size: 0.95rem;
+            color: #555;
+            margin-bottom: 1.5rem;
+        }
+
         @media (max-width: 500px) {
             .logo {
                 font-size: 2.5rem;
@@ -174,10 +204,13 @@
 </head>
 <body>
     <div class="container">
+        <a class="back-link" href="../../">&larr; Back to portfolio</a>
         <div class="logo">D.A.T.A.</div>
         <div class="logo-subtitle">
             <strong>D</strong>ashboard & <strong>A</strong>nalytics <strong>T</strong>ool for <strong>A</strong>ccounting
         </div>
+
+        <p class="author">By Jonathan Katzmark &middot; <a href="https://github.com/jkatz015/portfolio/tree/main/projects/project-05-DATA">View the code</a></p>
 
         <p class="description">
             <strong>What it does:</strong> D.A.T.A. is a Streamlit web application that automates financial data analysis.
@@ -190,8 +223,10 @@
         <div class="password-box">
             <div class="password-label">Demo Password:</div>
             <div class="password-value">demo2024</div>
-            <div class="password-hint">Enter this password when prompted to access the live demo</div>
+            <div class="password-hint">Enter this password when prompted to access the live demo. It is public on purpose so reviewers can try the app.</div>
         </div>
+
+        <p class="quick-start">Quickest way to try it: log in, then click <strong>Load Sample Data</strong> and <strong>Analyze Data</strong>.</p>
 
         <a href="https://finance-copilot-production-38c7.up.railway.app" class="launch-btn" target="_blank">
             Launch Live Demo &rarr;

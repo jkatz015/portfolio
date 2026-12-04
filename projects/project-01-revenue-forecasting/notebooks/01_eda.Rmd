@@ -1,7 +1,7 @@
 ---
 title: "Pizza Sales Analysis & Revenue Forecasting"
-author: "Jonathan Katz"
-date: "`r Sys.Date()`"
+author: "Jonathan Katzmark"
+date: "November 2025"
 output:
   html_document:
     toc: true
@@ -65,7 +65,7 @@ glimpse(pizza)
 pizza <- pizza %>%
   mutate(
     order_date = as.Date(order_date),
-    order_hour = hour(hms(order_time)),
+    order_hour = hour(order_time),  # read_excel gives a date-time; hms() returned NA
     day_of_week = wday(order_date, label = TRUE, week_start = 1),
     month = month(order_date, label = TRUE)
   )

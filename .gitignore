@@ -55,3 +55,14 @@ tmp/
 temp/
 *.tmp
 .Rproj.user/
+
+# R session files (personal, never publish)
+.RData
+.Rhistory
+.Ruserdata
+
+# Small data files the published projects need (exceptions to the data rules above)
+!projects/project-02-ap-automation/data/ap_invoices.csv
+!projects/project-02-ap-automation/data/ap_invoices_labeled.csv
+!projects/project-04-financial-modeling/data/historical_financials.csv
+!projects/project-04-financial-modeling/model/financial_model.xlsx

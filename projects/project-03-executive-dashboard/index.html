@@ -3,8 +3,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Executive Finance Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Executive Sales &amp; Profit Dashboard</title>
     <style>
         * {
             margin: 0;
@@ -44,10 +44,53 @@
             font-size: 1.1em;
         }
 
+        .back-link {
+            display: inline-block;
+            color: #388e3c;
+            text-decoration: none;
+            margin-bottom: 10px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .byline {
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .intro {
+            max-width: 800px;
+            margin: 15px auto 0;
+            color: #444;
+            line-height: 1.5;
+        }
+
         .timestamp {
-            color: #999;
+            color: #666;
             font-size: 0.9em;
             margin-top: 10px;
+        }
+
+        .timestamp a, .footer a, .definitions a {
+            color: #388e3c;
+        }
+
+        .definitions {
+            font-size: 0.9em;
+            color: #444;
+            line-height: 1.6;
+        }
+
+        .definitions p {
+            margin-bottom: 6px;
+        }
+
+        .note {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 12px;
         }
 
         /* KPI Cards */
@@ -248,9 +291,15 @@
 <body>
     <div class="dashboard">
         <div class="header">
-            <h1>Executive Finance Dashboard</h1>
-            <div class="subtitle">Financial Performance Overview | 2014 - 2017</div>
-            <div class="timestamp">Generated: December 13, 2025 at 12:46 PM</div>
+            <a class="back-link" href="../../">&larr; Back to portfolio</a>
+            <h1>Executive Sales &amp; Profit Dashboard</h1>
+            <div class="subtitle">Sales and profitability overview | 2014&ndash;2017</div>
+            <div class="byline">Jonathan Katzmark</div>
+            <p class="intro">A one-page executive view of a retailer's sales and profitability: headline numbers,
+            how revenue has moved month to month, which regions and product categories earn the most profit,
+            and who the biggest customers and products are.</p>
+            <div class="timestamp">Data: <a href="https://www.kaggle.com/datasets/vivek468/superstore-dataset-final">Kaggle Superstore dataset</a>
+            (2014&ndash;2017, 9,994 order lines)</div>
         </div>
 
         <!-- KPI Cards -->
@@ -258,33 +307,53 @@
             <div class="kpi-card">
                 <div class="kpi-label">Total Revenue</div>
                 <div class="kpi-value">$2.3M</div>
-                <div class="kpi-subtext"><span class="trend-up">▲ 20.4%</span> YoY</div>
+                <div class="kpi-subtext"><span class="trend-up">▲ 20.4%</span> 2017 vs 2016</div>
+                <div class="kpi-subtext">2017: $733.2K</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Total Profit</div>
                 <div class="kpi-value">$286.4K</div>
-                <div class="kpi-subtext"><span class="trend-up">▲ 14.2%</span> YoY</div>
+                <div class="kpi-subtext"><span class="trend-up">▲ 14.2%</span> 2017 vs 2016</div>
+                <div class="kpi-subtext">2017: $93.4K</div>
             </div>
             <div class="kpi-card">
-                <div class="kpi-label">Gross Margin</div>
+                <div class="kpi-label">Profit Margin</div>
                 <div class="kpi-value">12.5%</div>
-                <div class="kpi-subtext">Target: 15%</div>
+                <div class="kpi-subtext">Profit &divide; sales</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Total Orders</div>
-                <div class="kpi-value">5.0K</div>
+                <div class="kpi-value">5,009</div>
                 <div class="kpi-subtext">793 customers</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Avg Order Value</div>
                 <div class="kpi-value">$459</div>
-                <div class="kpi-subtext">Per transaction</div>
+                <div class="kpi-subtext">Per order</div>
             </div>
             <div class="kpi-card">
                 <div class="kpi-label">Avg Ship Days</div>
                 <div class="kpi-value">4.0</div>
-                <div class="kpi-subtext">Order to delivery</div>
+                <div class="kpi-subtext">Order to ship</div>
             </div>
+        </div>
+
+        <!-- Definitions -->
+        <div class="section definitions">
+            <p><strong>Profit Margin</strong> = total profit &divide; total sales. The dataset has no cost of goods,
+            so this is profit as a share of sales, not a gross margin.</p>
+            <p><strong>Ship Days</strong> = ship date minus order date (how long an order waits before it ships;
+            delivery dates are not in the data).</p>
+            <p><strong>Revenue</strong> = the dataset's Sales column. <strong>Orders</strong> are distinct order IDs;
+            the data has 9,994 order lines across 5,009 orders.
+            <strong>YoY</strong> compares 2017 with 2016.</p>
+        </div>
+
+        <!-- Revenue Trend -->
+        <div class="section">
+            <h2>Monthly Revenue Trend</h2>
+            <svg viewBox="0 0 900 280" width="100%" role="img" aria-label="Monthly revenue, 2014 to 2017" style="max-width:100%;height:auto"><line x1="70" y1="245.0" x2="880" y2="245.0" stroke="#e0e0e0" stroke-width="1"/><text x="62" y="249.0" text-anchor="end" font-size="12" fill="#666">$0</text><line x1="70" y1="187.5" x2="880" y2="187.5" stroke="#e0e0e0" stroke-width="1"/><text x="62" y="191.5" text-anchor="end" font-size="12" fill="#666">$37.5K</text><line x1="70" y1="130.0" x2="880" y2="130.0" stroke="#e0e0e0" stroke-width="1"/><text x="62" y="134.0" text-anchor="end" font-size="12" fill="#666">$75.0K</text><line x1="70" y1="72.5" x2="880" y2="72.5" stroke="#e0e0e0" stroke-width="1"/><text x="62" y="76.5" text-anchor="end" font-size="12" fill="#666">$112.5K</text><line x1="70" y1="15.0" x2="880" y2="15.0" stroke="#e0e0e0" stroke-width="1"/><text x="62" y="19.0" text-anchor="end" font-size="12" fill="#666">$150.0K</text><polygon points="70,245 70.0,223.2 87.2,238.1 104.5,159.6 121.7,201.6 138.9,208.7 156.2,192.0 173.4,192.9 190.6,202.2 207.9,119.6 225.1,196.8 242.3,124.4 259.6,138.4 276.8,217.1 294.0,226.7 311.3,185.6 328.5,192.6 345.7,198.8 363.0,207.0 380.2,200.9 397.4,188.4 414.7,146.0 431.9,196.8 449.1,128.5 466.4,130.1 483.6,216.6 500.9,209.8 518.1,165.7 535.3,185.6 552.6,157.6 569.8,183.1 587.0,184.8 604.3,197.3 621.5,132.4 638.7,153.5 656.0,123.2 673.2,96.3 690.4,177.6 707.7,213.9 724.9,154.7 742.1,189.0 759.4,177.1 776.6,163.8 793.8,175.6 811.1,148.2 828.3,110.3 845.5,125.7 862.8,63.4 880.0,116.5 880.0,245" fill="#e8f5e9"/><polyline points="70.0,223.2 87.2,238.1 104.5,159.6 121.7,201.6 138.9,208.7 156.2,192.0 173.4,192.9 190.6,202.2 207.9,119.6 225.1,196.8 242.3,124.4 259.6,138.4 276.8,217.1 294.0,226.7 311.3,185.6 328.5,192.6 345.7,198.8 363.0,207.0 380.2,200.9 397.4,188.4 414.7,146.0 431.9,196.8 449.1,128.5 466.4,130.1 483.6,216.6 500.9,209.8 518.1,165.7 535.3,185.6 552.6,157.6 569.8,183.1 587.0,184.8 604.3,197.3 621.5,132.4 638.7,153.5 656.0,123.2 673.2,96.3 690.4,177.6 707.7,213.9 724.9,154.7 742.1,189.0 759.4,177.1 776.6,163.8 793.8,175.6 811.1,148.2 828.3,110.3 845.5,125.7 862.8,63.4 880.0,116.5" fill="none" stroke="#4CAF50" stroke-width="2.5" stroke-linejoin="round"/><circle cx="70.0" cy="223.2" r="3.5" fill="#4CAF50"><title>2014-01: $14.2K</title></circle><text x="70.0" y="270" text-anchor="middle" font-size="12" fill="#666">2014</text><circle cx="87.2" cy="238.1" r="3.5" fill="#4CAF50"><title>2014-02: $4.5K</title></circle><circle cx="104.5" cy="159.6" r="3.5" fill="#4CAF50"><title>2014-03: $55.7K</title></circle><circle cx="121.7" cy="201.6" r="3.5" fill="#4CAF50"><title>2014-04: $28.3K</title></circle><circle cx="138.9" cy="208.7" r="3.5" fill="#4CAF50"><title>2014-05: $23.6K</title></circle><circle cx="156.2" cy="192.0" r="3.5" fill="#4CAF50"><title>2014-06: $34.6K</title></circle><circle cx="173.4" cy="192.9" r="3.5" fill="#4CAF50"><title>2014-07: $33.9K</title></circle><circle cx="190.6" cy="202.2" r="3.5" fill="#4CAF50"><title>2014-08: $27.9K</title></circle><circle cx="207.9" cy="119.6" r="3.5" fill="#4CAF50"><title>2014-09: $81.8K</title></circle><circle cx="225.1" cy="196.8" r="3.5" fill="#4CAF50"><title>2014-10: $31.5K</title></circle><circle cx="242.3" cy="124.4" r="3.5" fill="#4CAF50"><title>2014-11: $78.6K</title></circle><circle cx="259.6" cy="138.4" r="3.5" fill="#4CAF50"><title>2014-12: $69.5K</title></circle><circle cx="276.8" cy="217.1" r="3.5" fill="#4CAF50"><title>2015-01: $18.2K</title></circle><text x="276.8" y="270" text-anchor="middle" font-size="12" fill="#666">2015</text><circle cx="294.0" cy="226.7" r="3.5" fill="#4CAF50"><title>2015-02: $12.0K</title></circle><circle cx="311.3" cy="185.6" r="3.5" fill="#4CAF50"><title>2015-03: $38.7K</title></circle><circle cx="328.5" cy="192.6" r="3.5" fill="#4CAF50"><title>2015-04: $34.2K</title></circle><circle cx="345.7" cy="198.8" r="3.5" fill="#4CAF50"><title>2015-05: $30.1K</title></circle><circle cx="363.0" cy="207.0" r="3.5" fill="#4CAF50"><title>2015-06: $24.8K</title></circle><circle cx="380.2" cy="200.9" r="3.5" fill="#4CAF50"><title>2015-07: $28.8K</title></circle><circle cx="397.4" cy="188.4" r="3.5" fill="#4CAF50"><title>2015-08: $36.9K</title></circle><circle cx="414.7" cy="146.0" r="3.5" fill="#4CAF50"><title>2015-09: $64.6K</title></circle><circle cx="431.9" cy="196.8" r="3.5" fill="#4CAF50"><title>2015-10: $31.4K</title></circle><circle cx="449.1" cy="128.5" r="3.5" fill="#4CAF50"><title>2015-11: $76.0K</title></circle><circle cx="466.4" cy="130.1" r="3.5" fill="#4CAF50"><title>2015-12: $74.9K</title></circle><circle cx="483.6" cy="216.6" r="3.5" fill="#4CAF50"><title>2016-01: $18.5K</title></circle><text x="483.6" y="270" text-anchor="middle" font-size="12" fill="#666">2016</text><circle cx="500.9" cy="209.8" r="3.5" fill="#4CAF50"><title>2016-02: $23.0K</title></circle><circle cx="518.1" cy="165.7" r="3.5" fill="#4CAF50"><title>2016-03: $51.7K</title></circle><circle cx="535.3" cy="185.6" r="3.5" fill="#4CAF50"><title>2016-04: $38.8K</title></circle><circle cx="552.6" cy="157.6" r="3.5" fill="#4CAF50"><title>2016-05: $57.0K</title></circle><circle cx="569.8" cy="183.1" r="3.5" fill="#4CAF50"><title>2016-06: $40.3K</title></circle><circle cx="587.0" cy="184.8" r="3.5" fill="#4CAF50"><title>2016-07: $39.3K</title></circle><circle cx="604.3" cy="197.3" r="3.5" fill="#4CAF50"><title>2016-08: $31.1K</title></circle><circle cx="621.5" cy="132.4" r="3.5" fill="#4CAF50"><title>2016-09: $73.4K</title></circle><circle cx="638.7" cy="153.5" r="3.5" fill="#4CAF50"><title>2016-10: $59.7K</title></circle><circle cx="656.0" cy="123.2" r="3.5" fill="#4CAF50"><title>2016-11: $79.4K</title></circle><circle cx="673.2" cy="96.3" r="3.5" fill="#4CAF50"><title>2016-12: $97.0K</title></circle><circle cx="690.4" cy="177.6" r="3.5" fill="#4CAF50"><title>2017-01: $44.0K</title></circle><text x="690.4" y="270" text-anchor="middle" font-size="12" fill="#666">2017</text><circle cx="707.7" cy="213.9" r="3.5" fill="#4CAF50"><title>2017-02: $20.3K</title></circle><circle cx="724.9" cy="154.7" r="3.5" fill="#4CAF50"><title>2017-03: $58.9K</title></circle><circle cx="742.1" cy="189.0" r="3.5" fill="#4CAF50"><title>2017-04: $36.5K</title></circle><circle cx="759.4" cy="177.1" r="3.5" fill="#4CAF50"><title>2017-05: $44.3K</title></circle><circle cx="776.6" cy="163.8" r="3.5" fill="#4CAF50"><title>2017-06: $53.0K</title></circle><circle cx="793.8" cy="175.6" r="3.5" fill="#4CAF50"><title>2017-07: $45.3K</title></circle><circle cx="811.1" cy="148.2" r="3.5" fill="#4CAF50"><title>2017-08: $63.1K</title></circle><circle cx="828.3" cy="110.3" r="3.5" fill="#4CAF50"><title>2017-09: $87.9K</title></circle><circle cx="845.5" cy="125.7" r="3.5" fill="#4CAF50"><title>2017-10: $77.8K</title></circle><circle cx="862.8" cy="63.4" r="3.5" fill="#4CAF50"><title>2017-11: $118.4K</title></circle><circle cx="880.0" cy="116.5" r="3.5" fill="#4CAF50"><title>2017-12: $83.8K</title></circle></svg>
+            <div class="note">Peak month: 2017-11 ($118.4K). Hover a point for the month's value.</div>
         </div>
 
         <!-- Revenue Breakdown -->
@@ -381,6 +450,37 @@
         </div>
         </div>
             </div>
+        </div>
+
+        <!-- Profit by Category -->
+        <div class="section">
+            <h2>Profit by Category</h2>
+            <div class="bar-chart">
+        <div class="bar-row">
+            <div class="bar-label">Technology</div>
+            <div class="bar-container">
+                <div class="bar" style="width: 100.0%"></div>
+            </div>
+            <div class="bar-value">$145.5K</div>
+        </div>
+        
+        <div class="bar-row">
+            <div class="bar-label">Office Supplies</div>
+            <div class="bar-container">
+                <div class="bar" style="width: 84.21219078484438%"></div>
+            </div>
+            <div class="bar-value">$122.5K</div>
+        </div>
+        
+        <div class="bar-row">
+            <div class="bar-label">Furniture</div>
+            <div class="bar-container">
+                <div class="bar" style="width: 12.685212844251776%"></div>
+            </div>
+            <div class="bar-value">$18.5K</div>
+        </div>
+        </div>
+            <div class="note">Technology and Office Supplies earn most of the profit; Furniture sells almost as much as either but earns far less profit (see Margin % below).</div>
         </div>
 
         <!-- Detailed Tables -->
@@ -496,7 +596,7 @@
                     <tr>
                         <td>Sean Miller</td>
                         <td class="text-right">$25.0K</td>
-                        <td class="text-right">$-1,981</td>
+                        <td class="text-right">-$2.0K</td>
                         <td class="text-right negative">-7.9%</td>
                         <td class="text-right">5</td>
                     </tr>
@@ -608,7 +708,7 @@
                     <tr>
                         <td>Cisco TelePresence System EX90 Videoconferencing U...</td>
                         <td class="text-right">$22.6K</td>
-                        <td class="text-right negative">$-1,811</td>
+                        <td class="text-right negative">-$1.8K</td>
                         <td class="text-right">6</td>
                     </tr>
     
@@ -650,14 +750,14 @@
                     <tr>
                         <td>GBC DocuBind P400 Electric Binding System</td>
                         <td class="text-right">$18.0K</td>
-                        <td class="text-right negative">$-1,878</td>
+                        <td class="text-right negative">-$1.9K</td>
                         <td class="text-right">27</td>
                     </tr>
     
                     <tr>
                         <td>High Speed Automatic Electric Letter Opener</td>
                         <td class="text-right">$17.0K</td>
-                        <td class="text-right negative">$-262</td>
+                        <td class="text-right negative">-$262</td>
                         <td class="text-right">11</td>
                     </tr>
     
@@ -672,7 +772,7 @@
                 <thead>
                     <tr>
                         <th>Ship Mode</th>
-                        <th class="text-right">Avg Days</th>
+                        <th class="text-right">Avg Days to Ship</th>
                         <th class="text-right">Orders</th>
                         <th class="text-right">Revenue</th>
                     </tr>
@@ -702,7 +802,7 @@
     
                     <tr>
                         <td>Same Day</td>
-                        <td class="text-right">0.0</td>
+                        <td class="text-right">&lt;0.1</td>
                         <td class="text-right">264</td>
                         <td class="text-right">$128.4K</td>
                     </tr>
@@ -712,8 +812,10 @@
         </div>
 
         <div class="footer">
-            <p>Executive Finance Dashboard | Data Period: 2014 - 2017 | 9,994 transactions analyzed</p>
-            <p style="margin-top: 10px;">Built with Python | Portfolio Project</p>
+            <p>Margin % is shown in green above 10% and red below 5%. Orders in a breakdown count distinct orders in that group, so an order with items in several categories or regions appears in each. Data period: 2014&ndash;2017 | 9,994 order lines analyzed</p>
+            <p style="margin-top: 10px;">Built with Python (pandas) by Jonathan Katzmark |
+            <a href="https://github.com/jkatz015/portfolio/tree/main/projects/project-03-executive-dashboard">View the code on GitHub</a> |
+            <a href="../../">&larr; Back to portfolio</a></p>
         </div>
     </div>
 </body>

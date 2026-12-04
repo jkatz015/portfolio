@@ -4,15 +4,21 @@
 
 Streamlit application that automates financial data analysis: upload, clean, analyze, visualize, export.
 
-**Status:** Complete
+**Status:** Complete. Completed December 2025, revised December 2026.
 
-**Live Demo:** https://finance-copilot-production-38c7.up.railway.app (Password: `demo2024`)
+**Author:** Jonathan Katzmark
+
+**Live Demo:** https://finance-copilot-production-38c7.up.railway.app (Password: `demo2024`, public on purpose so reviewers can try it. Click **Load Sample Data** for the quickest tour.)
+
+**Project page:** https://jkatz015.github.io/portfolio/projects/project-05-DATA/
+
+**Portfolio:** https://jkatz015.github.io/portfolio/
 
 ---
 
 ## Problem Statement
 
-Financial analysts spend 60-80% of their time on:
+Routine financial analysis often involves repeating the same preparation steps on every new file:
 - Data cleaning and formatting
 - Manual categorization
 - Repetitive calculations
@@ -27,19 +33,21 @@ Financial analysts spend 60-80% of their time on:
 ### 1. Data Upload
 - CSV/Excel file upload
 - Automatic column type detection (date, amount, category, entity)
-- Smart data preview
+- Data preview (first 100 rows)
+- Built-in sample dataset (Load Sample Data): 500 synthetic transactions dated across calendar year 2025
 
 ### 2. Auto-Detection & Cleaning
 - Identifies column types by name patterns and data analysis
 - Parses dates and extracts Year/Month components
 - Cleans currency formatting ($, commas, parentheses for negatives)
-- Handles missing values
+- Drops rows with unreadable dates; non-numeric amounts become blank and are ignored in the KPIs
 
 ### 3. KPI Dashboard
-- Total amounts (positive/negative breakdown)
+- Total amount (net), plus inflows (sum of positive amounts) and outflows (sum of negative amounts)
 - Transaction count
 - Average, median, min, max values
-- Real-time calculations
+- Recalculated each time you click Analyze Data
+- Loading a new file or the sample data clears the previous results
 
 ### 4. Interactive Visualizations
 - **Trend Analysis**: Monthly line charts with area fills
@@ -53,8 +61,7 @@ Financial analysts spend 60-80% of their time on:
 - Excel workbook with multiple sheets
 
 ### 6. Security
-- Password protection via environment variable
-- Configurable for production deployment
+- Password protection via the `APP_PASSWORD` environment variable (falls back to the public demo password `demo2024`)
 
 ---
 
@@ -90,14 +97,16 @@ Financial analysts spend 60-80% of their time on:
 ## Project Structure
 
 ```
-project-05-data-app/
+project-05-DATA/
 ├── app/
-│   ├── streamlit_app.py    # Main application (350+ lines)
+│   ├── streamlit_app.py    # Main application
 │   ├── styles.py           # Custom CSS and Plotly config
 │   └── utils.py            # Data processing utilities
 ├── requirements.txt        # Python dependencies
 ├── Procfile               # Railway start command
 ├── railway.json           # Railway configuration
+├── .streamlit/config.toml  # Streamlit settings
+├── index.html             # GitHub Pages landing page
 ├── .gitignore
 └── README.md
 ```
@@ -109,10 +118,12 @@ project-05-data-app/
 ### Local Development
 
 ```bash
-cd projects/project-05-data-app
+cd projects/project-05-DATA
 pip install -r requirements.txt
 streamlit run app/streamlit_app.py
 ```
+
+Run these from the `project-05-DATA` folder. The same start command is used in `Procfile` and `railway.json`.
 
 Default password: `demo2024`
 
@@ -149,7 +160,7 @@ Auto-detects columns by:
 - Adds derived columns: Year, Month, Month_Name, Year_Month
 
 ### `calculate_kpis(df, amount_col)`
-Computes: total, positive sum, negative sum, average, median, min, max, count, std dev
+Computes: total (net), sum of positive amounts, sum of negative amounts, average, median, min, max, count, std dev
 
 ### Chart Functions
 - `create_trend_chart()` - Monthly trend with area fill

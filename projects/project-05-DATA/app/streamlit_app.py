@@ -303,9 +303,9 @@ def render_kpis(kpis: dict):
     with col1:
         render_kpi_card("Total Amount", format_currency(kpis['total']))
     with col2:
-        render_kpi_card("Revenue (Positive)", format_currency(kpis['total_positive']))
+        render_kpi_card("Inflows (positive amounts)", format_currency(kpis['total_positive']))
     with col3:
-        render_kpi_card("Expenses (Negative)", format_currency(kpis['total_negative']))
+        render_kpi_card("Outflows (negative amounts)", format_currency(kpis['total_negative']))
     with col4:
         render_kpi_card("Transaction Count", f"{kpis['count']:,}")
 
@@ -464,12 +464,12 @@ def render_export_section(df: pd.DataFrame, columns: dict):
 
 def generate_sample_data() -> pd.DataFrame:
     """Generate realistic sample financial transaction data."""
-    np.random.seed(42)
+    rng = np.random.RandomState(42)  # fixed seed: same sample every time
     n_records = 500
 
-    # Date range: last 12 months
-    dates = pd.date_range(end=pd.Timestamp.now(), periods=n_records, freq='D')
-    dates = np.random.choice(dates, n_records)
+    # Fixed past period (calendar year 2025) so charts never show future months
+    dates = pd.date_range('2025-01-01', '2025-12-31', freq='D')
+    dates = rng.choice(dates, n_records)
 
     categories = ['Payroll', 'Software', 'Marketing', 'Operations', 'Travel',
                   'Utilities', 'Supplies', 'Professional Services']
@@ -481,26 +481,32 @@ def generate_sample_data() -> pd.DataFrame:
     # Generate amounts - mix of expenses (negative) and revenue (positive)
     amounts = []
     for _ in range(n_records):
-        if np.random.random() < 0.3:  # 30% revenue
-            amounts.append(np.random.uniform(5000, 50000))
+        if rng.random_sample() < 0.3:  # 30% revenue
+            amounts.append(rng.uniform(5000, 50000))
         else:  # 70% expenses
-            amounts.append(-np.random.uniform(100, 15000))
+            amounts.append(-rng.uniform(100, 15000))
 
     df = pd.DataFrame({
         'Transaction Date': dates,
         'Amount': amounts,
-        'Category': np.random.choice(categories, n_records),
-        'Vendor': np.random.choice(vendors, n_records),
+        'Category': rng.choice(categories, n_records),
+        'Vendor': rng.choice(vendors, n_records),
         'Description': [f'Transaction #{i+1000}' for i in range(n_records)]
     })
 
     return df.sort_values('Transaction Date').reset_index(drop=True)
 
 
+def _reset_analysis():
+    """Forget any previous analysis so stale results are never shown."""
+    for key in ['df_clean', 'columns', 'analyzed']:
+        st.session_state.pop(key, None)
+
+
 def render_footer():
     """Render the app footer."""
     st.markdown("---")
-    st.caption("D.A.T.A. • Built with Streamlit • Part of [Financial Analytics Portfolio](https://github.com/jkatz015)")
+    st.caption("D.A.T.A. • Built with Streamlit • Part of [Financial Analytics Portfolio](https://jkatz015.github.io/portfolio/)")
 
 
 def main():
@@ -532,6 +538,7 @@ def main():
         if st.button("Load Sample Data", use_container_width=True):
             st.session_state.sample_data = generate_sample_data()
             st.session_state.using_sample = True
+            _reset_analysis()  # new data source: drop any previous results
 
     # Check if we have data (uploaded or sample)
     df = None
@@ -551,6 +558,17 @@ def main():
     elif st.session_state.get('using_sample', False):
         df = st.session_state.sample_data
         data_source = "sample"
+
+    # If the data source changed (new upload, new file, or sample), clear old results
+    if uploaded_file is not None:
+        source_sig = ("uploaded", uploaded_file.name, uploaded_file.size)
+    elif data_source == "sample":
+        source_sig = ("sample",)
+    else:
+        source_sig = None
+    if st.session_state.get('source_sig') != source_sig:
+        st.session_state.source_sig = source_sig
+        _reset_analysis()
 
     if df is not None:
         # Validate data
@@ -599,7 +617,7 @@ def main():
         with col_clear:
             if st.button("Clear Data", use_container_width=True):
                 # Clear session state
-                for key in ['df_clean', 'columns', 'analyzed', 'sample_data', 'using_sample']:
+                for key in ['df_clean', 'columns', 'analyzed', 'sample_data', 'using_sample', 'source_sig']:
                     if key in st.session_state:
                         del st.session_state[key]
                 st.rerun()

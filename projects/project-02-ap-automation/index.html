@@ -1,62 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accounts Payable Invoice Anomaly Detection | Jonathan Katzmark</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f5f5f5; color: #333; margin: 0; padding: 20px; line-height: 1.55; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+.back { display: inline-block; margin-bottom: 15px; color: #388e3c; text-decoration: none; font-weight: bold; }
+.back:hover { text-decoration: underline; }
+.card { background: #fff; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); padding: 25px; margin-bottom: 20px; }
+h1 { margin: 0 0 6px 0; font-size: 1.9em; }
+.byline { color: #666; margin: 0 0 4px 0; }
+h2 { border-bottom: 2px solid #4CAF50; padding-bottom: 8px; margin-top: 0; font-size: 1.35em; }
+h3 { font-size: 1.05em; margin-bottom: 6px; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.95em; }
+th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #ddd; vertical-align: top; }
+th { background: #4CAF50; color: #fff; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+.stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.stat { flex: 1 1 180px; background: #e8f5e9; border-radius: 8px; padding: 14px; }
+.stat .big { font-size: 1.6em; font-weight: bold; display: block; }
+.note { color: #555; font-size: 0.92em; }
+a { color: #388e3c; }
+code { background: #f0f0f0; padding: 1px 4px; border-radius: 3px; }
+@media (max-width: 600px) { body { padding: 10px; } .card { padding: 16px; } table { font-size: 0.85em; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../../">&larr; Back to portfolio</a>
 
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>AP Invoice Anomaly Detection Report</title>
-        <style>
-            body { font-family: Arial, sans-serif; margin: 40px; background: #f5f5f5; }
-            .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-            h1 { color: #333; border-bottom: 2px solid #4CAF50; padding-bottom: 10px; }
-            h2 { color: #666; margin-top: 30px; }
-            table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-            th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
-            th { background: #4CAF50; color: white; }
-            tr:hover { background: #f5f5f5; }
-            .high { color: #d32f2f; font-weight: bold; }
-            .medium { color: #f57c00; font-weight: bold; }
-            .low { color: #388e3c; }
-            .summary-box { background: #e8f5e9; padding: 20px; border-radius: 8px; margin: 20px 0; }
-            .stat { font-size: 24px; font-weight: bold; color: #333; }
-            .timestamp { color: #999; font-size: 12px; }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <h1>🔍 AP Invoice Anomaly Detection Report</h1>
-            <p class="timestamp">Generated: 2025-12-13 10:07:36</p>
-            
-            <div class="summary-box">
-                <p><span class="stat">50,000</span> records analyzed</p>
-                <p><span class="stat">11,111</span> anomalies detected (22.2%)</p>
-            </div>
-            
-            <h2>Risk Distribution</h2>
-            <table>
-                <tr><th>Risk Level</th><th>Count</th><th>Percentage</th></tr>
-                <tr class="high"><td>🔴 HIGH (Score ≥ 5)</td><td>11</td><td>0.02%</td></tr>
-                <tr class="medium"><td>🟡 MEDIUM (Score 3-4)</td><td>494</td><td>0.99%</td></tr>
-                <tr class="low"><td>🟢 LOW (Score 1-2)</td><td>10,606</td><td>21.21%</td></tr>
-            </table>
-            
-            <h2>Anomaly Breakdown</h2>
-            <table>
-                <tr><th>Anomaly Type</th><th>Count</th><th>% of Total</th><th>Risk Weight</th></tr>
-                <tr><td>Potential Duplicates</td><td>0</td><td>0.00%</td><td class="high">HIGH (3)</td></tr>
-                <tr><td>Statistical Outliers</td><td>0</td><td>0.00%</td><td class="medium">MEDIUM (2)</td></tr>
-                <tr><td>Round Number Amounts</td><td>14</td><td>0.03%</td><td class="low">LOW (1)</td></tr>
-                <tr><td>Weekend Invoices</td><td>8,031</td><td>16.06%</td><td class="medium">MEDIUM (2)</td></tr>
-                <tr><td>Holiday Invoices</td><td>272</td><td>0.54%</td><td class="medium">MEDIUM (2)</td></tr>
-                <tr><td>New Vendor Spikes</td><td>3,310</td><td>6.62%</td><td class="medium">MEDIUM (2)</td></tr>
-                <tr><td>Inactive Vendor Reactivation</td><td>0</td><td>0.00%</td><td class="high">HIGH (3)</td></tr>
-            </table>
-            
-            <h2>Recommended Actions</h2>
-            <ul>
-                <li><strong>HIGH Risk:</strong> Immediate review required - potential fraud or significant errors</li>
-                <li><strong>MEDIUM Risk:</strong> Review within 48 hours - possible issues requiring investigation</li>
-                <li><strong>LOW Risk:</strong> Batch review weekly - minor flags for awareness</li>
-            </ul>
-        </div>
-    </body>
-    </html>
-    
+<div class="card">
+<h1>Accounts Payable Invoice Anomaly Detection</h1>
+<p class="byline">Jonathan Katzmark &middot; Completed December 2025, revised December 2026</p>
+<p>A Python tool that screens accounts payable invoices with seven plain business rules and ranks them for review.
+I tested it on a copy of the data with 599 known problems planted in it.</p>
+<div class="stats">
+<div class="stat"><span class="big">83%</span>of planted duplicate invoices caught (125 of 150)</div>
+<div class="stat"><span class="big">80%</span>of planted round amounts caught (161 of 200)</div>
+<div class="stat"><span class="big">5%</span>of planted dormant-vendor invoices caught (4 of 75)</div>
+<div class="stat"><span class="big">12,631</span>of 50,000 invoices flagged; 3,462 in the HIGH and MEDIUM review bands</div>
+</div>
+</div>
+
+<div class="card">
+<h2>The business problem</h2>
+<p>An accounts payable team pays the invoices that vendors send. Mistakes and fraud tend to show up in a few familiar ways:
+the same invoice paid twice, an amount far out of line with what the vendor usually bills, suspiciously round amounts,
+invoices dated on weekends or holidays when nobody should be issuing them, a brand-new vendor whose first bill is large,
+or a vendor that went quiet and suddenly starts billing again. Checking tens of thousands of invoices by hand is not practical,
+so the goal is a repeatable screen that puts the riskiest invoices at the top of a reviewer's list.</p>
+</div>
+
+<div class="card">
+<h2>The data</h2>
+<p><strong>This is a synthetic (made-up) dataset, not real company data.</strong> Where it was originally generated is not recorded in the project files.
+It contains 50,000 invoices with 19 columns, dated January 1, 2022 to June 1, 2022
+(about five months), from 2,388 vendors.</p>
+<p class="note">Columns: <code>INVOICE_ID</code>, <code>BUSINESS_UNIT</code>, <code>VENDOR_COUNTRY</code>, <code>VENDOR_REGION</code>, <code>CREDIT_LIMIT</code>, <code>PO_TYPE</code>, <code>COMPANY_CODE</code>, <code>INVOICE_DATE</code>, <code>INVOICE_TIME</code>, <code>COST_CENTER</code>, <code>VENDOR_ID</code>, <code>INVOICE_AMOUNT</code>, <code>DUE_DATE</code>, <code>CURRENCY</code>, <code>APPROVAL_STATUS</code>, <code>VENDOR_NUMBER</code>, <code>VENDOR_NAME</code>, <code>PAYMENT_STATUS</code>, <code>GL_CODE</code>.</p>
+<h3>Which column identifies the vendor?</h3>
+<p>I use <code>VENDOR_NUMBER</code>. <code>VENDOR_ID</code> has 49,993 different values in 50,000 rows, so it changes on almost every invoice
+and cannot be a vendor account. <code>VENDOR_NAME</code> has only 195 generic names, and each name is shared by a median of 84 different vendor numbers.
+<code>VENDOR_NUMBER</code> gives 2,388 vendors, and 2,385 of them always bill in a single currency, which is how a real vendor account behaves.
+(The first version of this project grouped by <code>VENDOR_ID</code>, which silently stopped the duplicate, unusual-amount and dormant-vendor rules from ever firing. Fixing that is the main change in this revision.)</p>
+<h3>Currencies</h3>
+<p>Invoices are in 16 currency codes: USD (29,633), EUR (9,711), AUD (4,006), CAD (2,573), GBP (1,066), MYR (748), PLN (731), AED (443), HKD (294), RON (265), SGD (193), CHF (164), CZK (106), HU1 (59), NZD (6), SAR (2). 29,633 rows (59.3%) are in US dollars.
+No exchange rates are applied. Rules that compare amounts within one vendor (duplicates, unusual amounts) or look at how round the number is work in the invoice's own currency,
+which is valid because each comparison stays inside one currency. The only rule with a dollar threshold (large first invoice) is applied to US-dollar invoices only.</p>
+<h3>Data quality notes</h3>
+<ul>
+<li>Currency codes that are not a valid three-letter code: &ldquo;HU1&rdquo; (59 rows). These rows are kept and still checked by every rule that does not need a currency.</li>
+<li>8 rows share an invoice number with another row; 0 of them also share the vendor and amount. Because the vendor or amount differs, these are reported here rather than scored as duplicates.</li>
+<li>878 invoices have a due date earlier than the invoice date.</li>
+<li>Weekend dates are common in the base data: 16.1% of invoices fall on a Saturday or Sunday (2,004 Saturdays, 6,027 Sundays). That matters for the weekend rule below.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>How the screen works</h2>
+<p>Each rule either flags an invoice or not. Each flag adds points, and the total decides the review band.
+Points are not risk levels on their own: a weekend date alone (2 points) lands in LOW, while a weekend date plus a round amount (3 points) lands in MEDIUM.
+A single strong signal (a possible duplicate or a dormant vendor, 3 points) is enough for MEDIUM. HIGH needs two or more flags that add up to 5 or more.</p>
+<table>
+<tr><th>Rule</th><th>What it checks</th><th class="num">Points</th></tr>
+<tr><td>Possible duplicate</td><td>Same vendor, same currency and the exact same amount, dated within 7 days of each other. Both invoices in the pair are flagged so the reviewer sees them side by side. Amounts the vendor billed 6 or more times in the data (more than once a month on average) are treated as recurring charges and skipped.</td><td class='num'>3</td></tr><tr><td>Vendor billing again after going quiet</td><td>The vendor had no invoices for 60 days or more, then bills again. (The usual test is a year or more, but this data covers only about five months; 60 days means two missed monthly billing cycles.)</td><td class='num'>3</td></tr><tr><td>Unusual amount for this vendor</td><td>The amount is more than 3 standard deviations away from that vendor's average, for vendors with at least 20 invoices in the same currency.</td><td class='num'>2</td></tr><tr><td>Dated on a US federal holiday</td><td>Dated on a US federal holiday, including the weekday a holiday is observed on (calendar from the <code>holidays</code> Python package).</td><td class='num'>2</td></tr><tr><td>Dated on a weekend</td><td>Dated on a Saturday or Sunday.</td><td class='num'>2</td></tr><tr><td>Large first invoice from a vendor</td><td>The vendor's first invoice in the data is over $5,000. Checked on US-dollar invoices only, and only for vendors first seen after the first 30 days of the data (earlier ones are probably existing vendors).</td><td class='num'>2</td></tr><tr><td>Round amount</td><td>The amount is an exact multiple of 1,000 (for example 5,000.00), in the invoice's own currency.</td><td class='num'>1</td></tr>
+</table>
+<table>
+<tr><th>Band</th><th>Total points</th><th>Suggested handling</th></tr>
+<tr><td>HIGH</td><td>5 or more</td><td>Hold payment and review first</td></tr>
+<tr><td>MEDIUM</td><td>3 to 4</td><td>Review before payment</td></tr>
+<tr><td>LOW</td><td>1 to 2</td><td>Spot-check</td></tr>
+<tr><td>CLEAN</td><td>0</td><td>No rule fired</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h2>Does it work? Testing against planted anomalies</h2>
+<p>A second copy of the data (50,150 rows) has 599 anomalies planted in it and labelled, so the results can be checked against an answer key.
+Comparing it with the original file shows how they were made: existing invoices had their amount changed to a round figure, their date moved to a weekend,
+or their date moved to June 16, 2022 to July 15, 2022 (after the base data ends on June 1, 2022) to look like a dormant vendor returning;
+duplicates were added as near-copies of existing invoices. I set the thresholds on business grounds and did not tune them to the labels.</p>
+<p><strong>Caught</strong> is the share of planted anomalies of that type that the matching rule flagged.
+<strong>Flags that were planted</strong> is the share of that rule's flags that were planted anomalies of that type; the rest are invoices the answer key does not mark.</p>
+<table>
+<tr><th>Planted anomaly</th><th>Rule expected to catch it</th><th class="num">Planted</th><th class="num">Caught</th><th class="num">Caught %</th><th class="num">Rule's total flags</th><th class="num">Flags that were planted</th></tr>
+<tr><td>Duplicate invoice</td><td>Possible duplicate</td><td class='num'>150</td><td class='num'>125</td><td class='num'><strong>83.3%</strong></td><td class='num'>3,264</td><td class='num'>3.8%</td></tr><tr><td>Round amount</td><td>Round amount</td><td class='num'>200</td><td class='num'>161</td><td class='num'><strong>80.5%</strong></td><td class='num'>175</td><td class='num'>92.0%</td></tr><tr><td>Weekend date</td><td>Dated on a weekend</td><td class='num'>174</td><td class='num'>174</td><td class='num'><strong>100.0%</strong></td><td class='num'>8,227</td><td class='num'>2.1%</td></tr><tr><td>Dormant vendor billing again</td><td>Vendor billing again after going quiet</td><td class='num'>75</td><td class='num'>4</td><td class='num'><strong>5.3%</strong></td><td class='num'>297</td><td class='num'>1.3%</td></tr>
+</table>
+<h3>Reading the results</h3>
+<ul>
+<li><strong>Duplicates:</strong> 125 of 150 caught. Of the rule's 3,264 flags, 125 are the planted copies and 139 are the original invoices they were copied from
+(flagged on purpose so both sides of the pair are reviewed). The remaining 3,000 are same-vendor, same-amount pairs already present in the base data, which the answer key does not mark.
+1 planted copy has no matching original left in the file (the original was itself changed by another planted anomaly), so no duplicate check could find it.
+The base data has high-volume vendors that bill the same small amounts again and again, so without the recurring-charge exclusion the rule floods the review queue.
+The exclusion is what costs most of the missed duplicates: copies of an amount the vendor bills all the time are treated as recurring.</li>
+</ul>
+<table>
+<tr><th>Duplicate rule setting</th><th class="num">Planted duplicates caught</th><th class="num">Total invoices flagged by this rule</th></tr>
+<tr><td>No recurring-charge exclusion</td><td class='num'>149 of 150</td><td class='num'>11,699</td></tr><tr><td>Skip amounts billed 11+ times</td><td class='num'>131 of 150</td><td class='num'>5,132</td></tr><tr><td>Skip amounts billed 6+ times (used)</td><td class='num'>125 of 150</td><td class='num'>3,264</td></tr><tr><td>Skip amounts billed 3+ times</td><td class='num'>113 of 150</td><td class='num'>1,374</td></tr>
+</table>
+<ul>
+<li><strong>Round amounts:</strong> 161 of 200 caught; 14 other invoices in the base data also have round amounts.
+The misses are planted amounts of 2,500 (17), 7,500 (22): round, but multiples of 500 rather than 1,000. I left the rule at multiples of 1,000 (its original definition) rather than widen it after seeing the answer key.</li>
+<li><strong>Weekend dates:</strong> the rule catches 174 of 174, but only 2.1% of its flags are planted, because the base data already has thousands of weekend-dated invoices.
+Those are genuinely weekend-dated; they are just not in the answer key. In this dataset a weekend date on its own is a weak signal. It scores 2 points, which lands in LOW, and reaches MEDIUM only together with another flag.</li>
+<li><strong>Dormant vendors:</strong> only 4 of 75 caught. The planted invoices came a median of 17 days after the same vendor's previous invoice
+(range 0 to 94 days), shorter than the 60-day threshold. Lowering the threshold catches more but floods the queue:</li>
+</ul>
+<table>
+<tr><th class="num">Quiet period threshold</th><th class="num">Planted dormant-vendor invoices caught</th><th class="num">Total invoices flagged by this rule</th></tr>
+<tr><td class='num'>30 days</td><td class='num'>20 of 75</td><td class='num'>812</td></tr><tr><td class='num'>45 days</td><td class='num'>5 of 75</td><td class='num'>488</td></tr><tr><td class='num'>60 days (used)</td><td class='num'>4 of 75</td><td class='num'>297</td></tr><tr><td class='num'>90 days</td><td class='num'>1 of 75</td><td class='num'>99</td></tr>
+</table>
+<p class="note">I kept 60 days rather than lowering it to match the answer key. A gap of a few weeks is normal for many vendors, and a five-month extract is too short for a proper dormancy test.
+The planted invoices are also all dated after the rest of the data ends, which a simple "invoice dated outside the reporting period" check would catch; that check is not part of this screen.</p>
+<h3>Where the planted anomalies land in the review bands</h3>
+<table>
+<tr><th>Invoices</th><th class="num">HIGH</th><th class="num">MEDIUM</th><th class="num">LOW</th><th class="num">CLEAN</th></tr>
+<tr><td>Planted anomalies (599)</td><td class='num'>71</td><td class='num'>180</td><td class='num'>263</td><td class='num'>85</td></tr><tr><td>All other invoices (49,551)</td><td class='num'>394</td><td class='num'>3,113</td><td class='num'>9,024</td><td class='num'>37,020</td></tr>
+</table>
+<p>Any rule flagged 514 of the 599 planted anomalies. A reviewer who works only the HIGH and MEDIUM bands would look at 3,758 invoices and find 251 planted anomalies among them:
+6.7% of that queue, against 1.2% of all invoices, so the bands concentrate the planted problems about 6 times.
+The planted unusual-amount, holiday and large-first-invoice cases do not exist in the answer key, so those three rules are not tested here.</p>
+</div>
+
+<div class="card">
+<h2>Results on the 50,000 invoices</h2>
+<p>Running the screen on the original, unlabelled file:</p>
+<table>
+<tr><th>Band</th><th>Total points</th><th class="num">Invoices</th><th class="num">Share</th></tr>
+<tr><td>HIGH</td><td>5 or more points</td><td class='num'>403</td><td class='num'>0.8%</td></tr><tr><td>MEDIUM</td><td>3 to 4 points</td><td class='num'>3,059</td><td class='num'>6.1%</td></tr><tr><td>LOW</td><td>1 to 2 points</td><td class='num'>9,169</td><td class='num'>18.3%</td></tr><tr><td>CLEAN</td><td>0 points</td><td class='num'>37,369</td><td class='num'>74.7%</td></tr>
+</table>
+<table>
+<tr><th>Rule</th><th class="num">Invoices flagged</th><th class="num">Share</th></tr>
+<tr><td>Possible duplicate</td><td class='num'>3,032</td><td class='num'>6.1%</td></tr><tr><td>Vendor billing again after going quiet</td><td class='num'>293</td><td class='num'>0.6%</td></tr><tr><td>Unusual amount for this vendor</td><td class='num'>608</td><td class='num'>1.2%</td></tr><tr><td>Dated on a US federal holiday</td><td class='num'>1,129</td><td class='num'>2.3%</td></tr><tr><td>Dated on a weekend</td><td class='num'>8,031</td><td class='num'>16.1%</td></tr><tr><td>Large first invoice from a vendor</td><td class='num'>74</td><td class='num'>0.1%</td></tr><tr><td>Round amount</td><td class='num'>14</td><td class='num'>0.0%</td></tr>
+</table>
+<p class="note">An invoice can be flagged by more than one rule, so the rule counts add up to more than the number of flagged invoices.
+Most LOW flags come from the weekend rule, for the reason described above.</p>
+</div>
+
+<div class="card">
+<h2>Limitations</h2>
+<ul>
+<li>The data is synthetic. Results show that the rules work as designed, not how often these problems happen in a real AP department.</li>
+<li>The answer key covers only four of the seven rules. Unusual amounts, holidays and large first invoices are not tested against planted cases.</li>
+<li>Five months of data is too short for a meaningful dormant-vendor test, and without a vendor master file the tool cannot tell a truly new vendor from an existing one.</li>
+<li>No exchange rates are used, so the large-first-invoice rule ignores the 40.7% of invoices not in US dollars.</li>
+<li>The duplicate rule needs the exact same amount. A duplicate with a small change (for example, a different cent value or a split invoice) would be missed, and so would a duplicate of an amount the vendor bills regularly. A real system would also match on the vendor's own invoice reference number, which this data does not have.</li>
+<li>Point values and thresholds are judgment calls, chosen to be easy to explain. They are set in one place at the top of the script and can be changed.</li>
+</ul>
+</div>
+
+<div class="card">
+<h2>Code and data</h2>
+<ul>
+<li><a href="https://github.com/jkatz015/portfolio/blob/main/projects/project-02-ap-automation/src/ap_anomaly_detector.py">Detector code</a> (Python: pandas, numpy, holidays). The same script produced every number on this page.</li>
+<li><a href="https://github.com/jkatz015/portfolio/blob/main/projects/project-02-ap-automation/tests/test_rules.py">Rule tests</a> on small hand-made examples.</li>
+<li><a href="https://github.com/jkatz015/portfolio/tree/main/projects/project-02-ap-automation">Project README</a> with how to run it.</li>
+<li>Data: <a href="data/ap_invoices.csv">ap_invoices.csv</a> (50,000 invoices) and
+<a href="data/ap_invoices_labeled.csv">ap_invoices_labeled.csv</a> (50,150 rows with the <code>PLANTED_ANOMALY</code> answer-key column).</li>
+</ul>
+</div>
+</div>
+</body>
+</html>

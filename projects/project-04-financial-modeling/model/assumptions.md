@@ -1,174 +1,180 @@
 # Financial Model Assumptions
 
-## Company Profile
+Every input below is set in `src/financial_model.py`; this document explains it. If the two ever
+disagree, the code is what produced the numbers.
 
-**Business:** Urban Bistro - Full-service restaurant in metropolitan area
-**Concept:** Farm-to-table casual dining
-**Capacity:** 85 seats
-**Operating Hours:** Lunch & Dinner, 7 days/week
-**Historical Period:** 2022-2023 (24 months actuals)
-**Projection Period:** 2024-2028 (5 years)
+## Company profile (fictional)
 
----
+| Item | Value |
+|---|---|
+| Business | Urban Bistro, a fictional full-service restaurant |
+| Base year | FY2023A (synthetic) |
+| Projection | Y1-Y5, labeled FY2024-FY2028 |
+| Scenarios | Base, Upside, Downside |
 
-## Historical Performance Summary (2023)
+**Data source.** `data/historical_financials.csv` holds 24 months (FY2022-FY2023) of synthetic
+monthly data generated for illustration. Food cost (32.0%), beverage cost (9.0%), labor (28.0%) and
+card fees (3.0%) are fixed percentages of revenue in every month. The data is not drawn from any real
+business, point-of-sale system or accounting system, and it has not been validated against outside
+sources. All assumptions below are illustrative.
 
-| Metric | 2022 Actual | 2023 Actual | Change |
-|--------|-------------|-------------|--------|
-| Annual Revenue | $2,044,000 | $2,215,000 | +8.4% |
-| Avg Monthly Revenue | $170,333 | $184,583 | +8.4% |
-| Food Cost % | 32.0% | 32.0% | - |
-| Beverage Cost % | 9.0% | 9.0% | - |
-| Labor Cost % | 28.0% | 28.0% | - |
-| Prime Cost % | 69.0% | 69.0% | - |
+## Base year summary (synthetic)
 
----
+| Metric | FY2022 | FY2023 |
+|---|---:|---:|
+| Revenue | $2,044,000 | $2,215,000 |
+| Food cost % | 32.0% | 32.0% |
+| Beverage cost % | 9.0% | 9.0% |
+| Labor cost % | 28.0% | 28.0% |
+| Prime cost % (food + beverage + labor) | 69.0% | 69.0% |
+| Gross margin (revenue - food - beverage) | 59.0% | 59.0% |
 
-## Scenario Assumptions
+## Scenario assumptions
 
-### Base Case - "Steady Growth"
-Assumes continued organic growth with modest improvements.
+### Base: steady growth, modest menu-pricing and scheduling gains
 
-| Assumption | 2024 | 2025 | 2026 | 2027 | 2028 |
-|------------|------|------|------|------|------|
-| Revenue Growth % | 6.0% | 5.0% | 4.5% | 4.0% | 3.5% |
-| Food Cost % | 31.5% | 31.0% | 31.0% | 30.5% | 30.5% |
-| Beverage Cost % | 9.0% | 9.0% | 8.5% | 8.5% | 8.5% |
-| Labor Cost % | 28.0% | 27.5% | 27.5% | 27.0% | 27.0% |
-| Rent (Annual) | $156,000 | $160,680 | $165,500 | $170,465 | $175,579 |
-| Rent Escalation | 3.0% | 3.0% | 3.0% | 3.0% | 3.0% |
-| CapEx | $25,000 | $20,000 | $15,000 | $30,000 | $15,000 |
-| Tax Rate | 25% | 25% | 25% | 25% | 25% |
+| Driver | Y1 FY2024 | Y2 FY2025 | Y3 FY2026 | Y4 FY2027 | Y5 FY2028 |
+|---|---:|---:|---:|---:|---:|
+| Revenue growth | 6.0% | 5.0% | 4.5% | 4.0% | 3.5% |
+| Food cost % | 31.5% | 31.0% | 31.0% | 30.5% | 30.5% |
+| Beverage cost % | 9.0% | 9.0% | 8.5% | 8.5% | 8.5% |
+| Labor cost % | 28.0% | 27.5% | 27.5% | 27.0% | 27.0% |
+| Capex | $25,000 | $20,000 | $15,000 | $30,000 | $15,000 |
 
-### Upside Case - "Expansion Success"
-Assumes successful marketing, menu optimization, and second location prep.
+### Upside: strong demand, better purchasing, larger reinvestment
 
-| Assumption | 2024 | 2025 | 2026 | 2027 | 2028 |
-|------------|------|------|------|------|------|
-| Revenue Growth % | 10.0% | 12.0% | 10.0% | 8.0% | 7.0% |
-| Food Cost % | 31.0% | 30.5% | 30.0% | 29.5% | 29.0% |
-| Beverage Cost % | 8.5% | 8.5% | 8.0% | 8.0% | 8.0% |
-| Labor Cost % | 27.5% | 27.0% | 26.5% | 26.0% | 26.0% |
-| Rent (Annual) | $156,000 | $160,680 | $165,500 | $170,465 | $175,579 |
-| CapEx | $35,000 | $50,000 | $40,000 | $100,000 | $50,000 |
-| Tax Rate | 25% | 25% | 25% | 25% | 25% |
+Includes a $100,000 remodel in Year 4, funded from operating cash. No new debt is assumed.
 
-### Downside Case - "Economic Headwinds"
-Assumes recession, inflation pressure, and reduced consumer spending.
+| Driver | Y1 FY2024 | Y2 FY2025 | Y3 FY2026 | Y4 FY2027 | Y5 FY2028 |
+|---|---:|---:|---:|---:|---:|
+| Revenue growth | 10.0% | 12.0% | 10.0% | 8.0% | 7.0% |
+| Food cost % | 31.0% | 30.5% | 30.0% | 29.5% | 29.0% |
+| Beverage cost % | 8.5% | 8.5% | 8.0% | 8.0% | 8.0% |
+| Labor cost % | 27.5% | 27.0% | 26.5% | 26.0% | 26.0% |
+| Capex | $35,000 | $50,000 | $40,000 | $100,000 | $50,000 |
 
-| Assumption | 2024 | 2025 | 2026 | 2027 | 2028 |
-|------------|------|------|------|------|------|
-| Revenue Growth % | 2.0% | 0.0% | 1.0% | 2.0% | 3.0% |
-| Food Cost % | 33.0% | 34.0% | 33.5% | 33.0% | 32.5% |
-| Beverage Cost % | 9.5% | 10.0% | 9.5% | 9.5% | 9.0% |
-| Labor Cost % | 29.0% | 30.0% | 29.5% | 29.0% | 28.5% |
-| Rent (Annual) | $156,000 | $160,680 | $165,500 | $170,465 | $175,579 |
-| CapEx | $15,000 | $10,000 | $10,000 | $15,000 | $10,000 |
-| Tax Rate | 25% | 25% | 25% | 25% | 25% |
+### Downside: recession, flat traffic, food and wage inflation, deferred capex
 
----
+| Driver | Y1 FY2024 | Y2 FY2025 | Y3 FY2026 | Y4 FY2027 | Y5 FY2028 |
+|---|---:|---:|---:|---:|---:|
+| Revenue growth | 2.0% | 0.0% | 1.0% | 2.0% | 3.0% |
+| Food cost % | 33.0% | 34.0% | 33.5% | 33.0% | 32.5% |
+| Beverage cost % | 9.5% | 10.0% | 9.5% | 9.5% | 9.0% |
+| Labor cost % | 29.0% | 30.0% | 29.5% | 29.0% | 28.5% |
+| Capex | $15,000 | $10,000 | $10,000 | $15,000 | $10,000 |
 
-## Operating Expense Assumptions
+## Operating expenses
 
-### Fixed Costs (Monthly)
-| Expense | Base | Upside | Downside | Notes |
-|---------|------|--------|----------|-------|
-| Rent | Escalates 3%/yr | Same | Same | Lease locked |
-| Insurance | $2,000 | $2,000 | $2,000 | Annual renewal |
-| Debt Payment | $2,500 | $2,500 | $2,500 | Existing term loan |
+| Expense | Base | Upside | Downside | Basis |
+|---|---:|---:|---:|---|
+| Rent, Year 1 | $156,000 | $156,000 | $156,000 | Escalates 3% a year (FY2023: $150,000) |
+| Insurance | $24,000/yr | $24,000/yr | $24,000/yr | Fixed |
+| Utilities | 2.0% | 1.9% | 2.2% | % of revenue |
+| Marketing | 2.0% | 2.5% | 1.5% | % of revenue |
+| Supplies | 1.5% | 1.4% | 1.6% | % of revenue |
+| Repairs & maintenance | 1.0% | 0.9% | 1.2% | % of revenue |
+| Credit card fees | 3.0% | 3.0% | 3.0% | % of revenue |
+| Other operating expenses | 1.5% | 1.4% | 1.6% | % of revenue |
+| General & administrative | 2.0% | 2.0% | 2.0% | % of revenue, from Y1 |
 
-### Variable Costs (% of Revenue)
-| Expense | Base | Upside | Downside | Notes |
-|---------|------|--------|----------|-------|
-| Credit Card Fees | 3.0% | 3.0% | 3.0% | Industry standard |
-| Supplies | 1.5% | 1.4% | 1.6% | Napkins, to-go, etc. |
-| Marketing | 2.0% | 2.5% | 1.5% | Digital + local |
-| Utilities | 2.0% | 1.9% | 2.2% | Seasonally adjusted |
-| Repairs | 1.0% | 0.9% | 1.2% | Aging equipment |
-| Other OpEx | 1.5% | 1.4% | 1.6% | Misc expenses |
+**Why a G&A line was added.** The synthetic history has no line for accounting, legal, payroll
+service, software, licenses or bank charges, which any real restaurant pays. Leaving them out would
+overstate margins, so the projection adds a 2% allowance. This makes Y1 EBITDA margin step down
+from the base year on purpose.
 
----
+## Balance sheet
 
-## Balance Sheet Assumptions
+### Working capital
 
-### Working Capital
-| Item | Days | Notes |
-|------|------|-------|
-| Accounts Receivable | 3 days | Mostly cash/card, some catering |
-| Inventory | 7 days | Food inventory turnover |
-| Accounts Payable | 14 days | Vendor payment terms |
+| Item | Days | Of |
+|---|---:|---|
+| Accounts receivable | 3 | Revenue (card settlement lag, some catering) |
+| Inventory | 7 | Food and beverage cost |
+| Accounts payable | 14 | Food and beverage cost |
+| Accrued payroll | 7 | Labor cost (average lag on a biweekly payroll) |
 
-### Fixed Assets
-| Item | Useful Life | Method |
-|------|-------------|--------|
-| Kitchen Equipment | 7 years | Straight-line |
-| Furniture & Fixtures | 10 years | Straight-line |
-| Leasehold Improvements | 15 years | Straight-line |
+### Opening balance sheet (end of FY2023)
 
-### Starting Balance Sheet (End of 2023)
-| Item | Amount |
-|------|--------|
-| Cash | $85,000 |
-| Accounts Receivable | $18,000 |
-| Inventory | $42,000 |
-| Fixed Assets (Net) | $180,000 |
-| **Total Assets** | **$325,000** |
-| Accounts Payable | $35,000 |
-| Current Debt | $30,000 |
-| Long-Term Debt | $90,000 |
-| **Total Liabilities** | **$155,000** |
-| Retained Earnings | $170,000 |
-| **Total Equity** | **$170,000** |
+Cash, net fixed assets and the loan balance are inputs. Receivables, inventory, payables and accrued
+payroll are calculated from FY2023 activity with the day counts above, so the opening balances match
+the projection drivers and no cash is released in Year 1 by a change in policy. Owner's equity is the
+balancing figure.
 
----
+| Item | Amount | Basis |
+|---|---:|---|
+| Cash | $85,000 | Input |
+| Accounts receivable | $18,205 | 3 days of FY2023 revenue |
+| Inventory | $17,417 | 7 days of FY2023 food and beverage cost |
+| Fixed assets, net | $180,000 | Input |
+| **Total assets** | **$300,622** | |
+| Accounts payable | $34,833 | 14 days of FY2023 food and beverage cost |
+| Accrued payroll | $11,894 | 7 days of FY2023 labor |
+| Current portion of debt | $22,307 | Principal due in FY2024 per loan schedule |
+| Long-term debt | $97,693 | Remainder of $120,000 loan |
+| **Total liabilities** | **$166,727** | |
+| **Owner's equity** | **$133,895** | Balancing figure |
 
-## Financing Assumptions
+### Fixed assets and depreciation
 
-| Item | Details |
-|------|---------|
-| Existing Debt | $120,000 term loan @ 7% interest |
-| Monthly Payment | $2,500 (principal + interest) |
-| Remaining Term | 48 months |
-| New Debt (Upside) | $150,000 in Year 4 for expansion @ 8% |
+| Item | Assumption |
+|---|---|
+| Opening assets | $25,000 depreciation a year |
+| New capex | Straight-line over a 7-year blended life (kitchen equipment, furniture and improvements combined); half-year convention in the year placed in service |
 
----
+## Financing
 
-## Key Metrics to Track
+| Item | Assumption |
+|---|---|
+| Term loan | $120,000 outstanding at the end of FY2023 |
+| Interest rate | 7.0% |
+| Payment | $2,500 a month (principal + interest), amortized monthly |
+| Payoff | Month 57 of the projection (during Y5); about 57 payments remain at the start of Y1 |
+| Current portion | Principal due in the next 12 months, from the schedule |
+| New debt | None in any scenario |
 
-### Profitability
-- Gross Profit Margin (Target: 60%+)
-- EBITDA Margin (Target: 12-15%)
-- Net Profit Margin (Target: 5-8%)
+## Owner distributions and minimum cash
 
-### Liquidity
-- Current Ratio (Target: 1.5+)
-- Quick Ratio (Target: 1.0+)
-- Days Cash on Hand (Target: 30+)
+The restaurant keeps a minimum cash balance of **30 days of cash operating costs** (all costs above
+EBITDA: food, beverage, labor, rent, operating expenses and G&A). At each year end, any cash above
+that amount is distributed to the owner. If cash is below the minimum, nothing is distributed. The
+base year opens with about 16 days of cash, so Year 1 distributions are smaller while the cushion is
+rebuilt. The model stops with an error if cash would go negative before distributions, because there
+is no credit line.
 
-### Efficiency
-- Prime Cost % (Target: <65%)
-- Revenue per Seat (Target: $25K+/year)
-- Inventory Turnover (Target: 50x/year)
+## Tax
 
-### Leverage
-- Debt-to-Equity (Target: <1.0)
-- Interest Coverage (Target: 3x+)
+A flat 25% is applied to pre-tax income, presented as if the restaurant were taxed as a corporation.
+An LLC or S-corp would pay no entity-level income tax; its owner would pay tax personally, typically
+funded by distributions. The 25% keeps net income comparable under either structure. No tax benefit
+is recorded on losses (none occur in these scenarios).
 
----
+## Ratios reported
 
-## Sensitivity Variables
+| Ratio | Definition |
+|---|---|
+| Gross margin | (Revenue - food and beverage cost) / revenue |
+| Prime cost % | (Food + beverage + labor) / revenue |
+| EBITDA margin | Earnings before interest, tax, depreciation / revenue |
+| Net margin | Net income / revenue |
+| Current ratio | Current assets / current liabilities |
+| Quick ratio | (Cash + receivables) / current liabilities |
+| Days cash on hand | Cash / (cash operating costs / 365) |
+| Debt / EBITDA | Loan balance / EBITDA |
+| Interest coverage | EBIT / interest; shown as n/m when interest is under $5,000 |
+| Liabilities / equity | Total liabilities / owner's equity |
+| Return on equity | Net income / average owner's equity |
+| Return on assets | Net income / average total assets |
 
-The model includes sensitivity analysis on:
+No external benchmark targets are used. Results are judged against the model's own base year and
+across scenarios.
 
-1. **Revenue Growth** - What if growth is +/- 2% from assumptions?
-2. **Food Cost %** - What if food costs increase 1-2%?
-3. **Labor Cost %** - What if minimum wage increases?
+## Sensitivity analysis
 
----
+Each grid cell is a full re-run of the three-statement model with Base case assumptions, except the
+two flexed drivers, which are held flat at the grid value in all five years. Outputs are Year 5
+(FY2028) net income and EBITDA.
 
-## Sources & Methodology
-
-- Historical data based on POS/accounting system actuals
-- Industry benchmarks from National Restaurant Association
-- Cost assumptions validated against Toast/Square analytics
-- Growth rates based on local market analysis
+| Grid | Rows | Columns |
+|---|---|---|
+| Growth x food cost | Revenue growth 0%, 2%, 4%, 6%, 8% | Food cost 29.0%, 30.5%, 32.0%, 33.5%, 35.0% |
+| Growth x labor cost | Revenue growth 0%, 2%, 4%, 6%, 8% | Labor cost 25% to 30% in 1-point steps |

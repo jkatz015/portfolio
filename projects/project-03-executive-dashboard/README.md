@@ -1,179 +1,98 @@
-# Project 3: Executive Finance Dashboard
+# Project 3: Executive Sales & Profit Dashboard
 
-> CFO-ready interactive dashboard for financial KPIs, trends, and variance analysis.
+A one-page executive view of a retailer's sales and profitability, generated with Python from the Kaggle Superstore dataset.
 
-**Status:** Complete
+**Live page:** https://jkatz015.github.io/portfolio/projects/project-03-executive-dashboard/
 
----
-
-## Problem Statement
-
-Executives need real-time visibility into financial performance but often rely on:
-- Static Excel reports
-- Delayed month-end closes
-- Scattered data across systems
-- Non-interactive presentations
-
-**Goal:** Build an interactive dashboard that provides instant insights into revenue, margins, expenses, and forecasts.
+Completed December 2025, revised December 2026.
 
 ---
+
+## Purpose
+
+Show how a retailer is doing at a glance: headline revenue and profit, how revenue moves month to month, and which regions, product categories, customers and products drive sales and profit. The page is a static HTML file built by a Python script; it has no live data connection.
 
 ## Dataset
 
-**Source:** [Superstore Dataset](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final) (9,994 records)
+**Source:** [Superstore dataset (Kaggle)](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final): 9,994 order lines, 5,009 orders, 793 customers, order dates 2014-2017.
 
-| Column | Description |
-|--------|-------------|
-| Order Date | Transaction date |
-| Sales | Revenue amount |
-| Profit | Profit amount |
-| Category | Product category |
-| Region | Geographic region |
-| Segment | Consumer, Corporate, Home Office |
+The CSV is not stored in this repository. To run the code, download it from Kaggle and save it as:
 
----
+```
+projects/project-03-executive-dashboard/data/Sample - Superstore.csv
+```
 
-## Tools & Skills Demonstrated
+Notes on what the data does and does not contain:
+- **Revenue** is the dataset's `Sales` column.
+- **Profit Margin** is total profit divided by total sales. The dataset has no cost of goods, so this is not a gross margin.
+- **Ship Days** is ship date minus order date. Delivery dates are not in the data.
+- Each row is an order line; one order can have several lines.
 
-### Technical
-- Python (pandas, numpy)
-- HTML/CSS dashboard generation
-- Data modeling and calculated fields
-- Automated report generation
-- Dashboard design principles
+## What the page shows
 
-### Financial Concepts
-- Revenue analysis
-- Gross margin calculation
-- YoY variance analysis
-- KPI frameworks
-- Trend analysis
-- Customer and product profitability
-
----
-
-## Dashboard Components
-
-### Executive Summary
-- [x] Total Revenue with YoY growth
-- [x] Total Profit with YoY growth
-- [x] Gross Margin %
-- [x] Total Orders and Customers
-- [x] Average Order Value
-- [x] Average Ship Days
-
-### Revenue Breakdown
-- [x] Revenue by Region (bar chart)
-- [x] Revenue by Category (bar chart)
-- [x] Revenue by Segment (bar chart)
-
-### Performance Tables
-- [x] Regional Performance (Revenue, Profit, Margin, Orders)
-- [x] Category Performance (Revenue, Profit, Margin, Orders)
-- [x] Top 10 Customers by Revenue
-- [x] Top 10 Products by Revenue
-- [x] Shipping Performance by Mode
-
----
-
-## Results
-
-Analysis of 9,994 transactions (2014-2017):
+Numbers below are computed by the code (`reports/kpi_metrics.csv` and the other CSVs it writes).
 
 | Metric | Value |
 |--------|-------|
-| Total Revenue | $2.3M |
-| Total Profit | $286K |
-| Gross Margin | 12.5% |
+| Total Revenue | $2,297,200.86 |
+| Total Profit | $286,397.02 |
+| Profit Margin (profit / sales) | 12.5% |
 | Total Orders | 5,009 |
 | Total Customers | 793 |
-| Avg Order Value | $459 |
-| YoY Revenue Growth | +20.4% |
-| YoY Profit Growth | +14.2% |
+| Avg Order Value (per order) | $458.61 |
+| Revenue, 2017 vs 2016 | +20.4% (2017: $733.2K) |
+| Profit, 2017 vs 2016 | +14.2% (2017: $93.4K) |
+| Avg Ship Days (order to ship) | 4.0 |
 
-### By Region
-| Region | Revenue | Margin |
-|--------|---------|--------|
-| West | $725K | 14.0% |
-| East | $678K | 13.0% |
-| Central | $501K | 6.0% |
-| South | $392K | 14.0% |
+Sections on the page: KPI cards, definitions, monthly revenue line chart, revenue by region / category / segment, profit by category, regional and category performance tables (revenue, profit, margin, orders), top 10 customers, top 10 products, and ship days by ship mode.
 
-### By Category
-| Category | Revenue | Margin |
-|----------|---------|--------|
-| Technology | $836K | 14.5% |
-| Furniture | $742K | 2.5% |
-| Office Supplies | $719K | 17.5% |
+### By region
 
----
+| Region | Revenue | Profit | Profit Margin |
+|--------|---------|--------|---------------|
+| West | $725.5K | $108.4K | 14.9% |
+| East | $678.8K | $91.5K | 13.5% |
+| Central | $501.2K | $39.7K | 7.9% |
+| South | $391.7K | $46.7K | 11.9% |
 
-## Design Principles
+### By category
 
-1. **Clean layout** — Dark theme, clear hierarchy
-2. **Consistent colors** — Professional blue palette
-3. **Mobile responsive** — Works on all devices
-4. **Visual KPIs** — Cards with trend indicators
-5. **Drill-down tables** — Summary to detail
-6. **Clear labels** — No ambiguity
+| Category | Revenue | Profit | Profit Margin |
+|----------|---------|--------|---------------|
+| Technology | $836.2K | $145.5K | 17.4% |
+| Furniture | $742.0K | $18.5K | 2.5% |
+| Office Supplies | $719.0K | $122.5K | 17.0% |
 
----
+## Key takeaways
 
-## Deliverables
+- **Growth:** 2017 revenue was 20.4% above 2016 and profit was 14.2% above 2016, so profit grew more slowly than revenue.
+- **Furniture is the biggest profit problem.** It has the second-highest revenue ($742.0K) but only a 2.5% margin and $18.5K of profit, against 17.4% for Technology and 17.0% for Office Supplies.
+- **Central is the weakest region.** Its 7.9% margin is the lowest of the four, even though it is the third-largest by revenue ($501.2K). West has the highest revenue and the highest margin (14.9%).
+- **Technology and Office Supplies earn most of the profit** ($145.5K and $122.5K of $286.4K total).
 
-- [x] `data/superstore_tableau_ready.csv` — Prepared dataset with calculated fields
-- [x] `data/prep_data.py` — Data transformation script
-- [x] `data/build_kpi_dashboard.py` — Dashboard generator script
-- [x] `reports/executive_dashboard.html` — Interactive HTML dashboard
-- [x] `reports/kpi_metrics.csv` — Summary KPIs
-- [x] `reports/region_metrics.csv` — Regional breakdown
-- [x] `reports/category_metrics.csv` — Category breakdown
+The data cannot say why Furniture and Central have low margins. The dataset has discounts but no costs, so a natural next step would be to look at discounting in those two groups; this project does not do that analysis.
 
----
+## How to run
 
-## Usage
+From the repository root (requires Python 3 with pandas):
 
 ```bash
-# Prepare data
-cd data
-python prep_data.py
-
-# Generate dashboard
-python build_kpi_dashboard.py
+pip install pandas
+python projects/project-03-executive-dashboard/data/prep_data.py
+python projects/project-03-executive-dashboard/data/build_kpi_dashboard.py
 ```
 
-Output files are saved to `reports/` folder.
+`prep_data.py` reads the Kaggle CSV and writes `data/superstore_prepped.csv`. `build_kpi_dashboard.py` writes `index.html` (the live page) and three CSVs in `reports/`. Open `index.html` in a browser.
 
----
+## Files
 
-## Business Interpretation
+- `index.html`: the generated dashboard (the live page)
+- `data/prep_data.py`: adds calculated fields (Revenue, Profit Margin, Ship Days, calendar fields)
+- `data/build_kpi_dashboard.py`: computes the KPIs and writes the page and the summary CSVs
+- `reports/`: `kpi_metrics.csv`, `region_metrics.csv`, `category_metrics.csv` (written when you run the build; not committed)
 
-- **West region leads** — Highest revenue ($725K) with healthy 14% margin
-- **Central region underperforms** — Only 6% margin despite $501K revenue
-- **Furniture margins are thin** — 2.5% margin vs 17.5% for Office Supplies
-- **Strong YoY growth** — 20.4% revenue growth indicates healthy business trajectory
-- **Technology drives profit** — Highest revenue category with good margins
+## Limitations
 
-### Recommended Actions
-1. Investigate Central region cost structure
-2. Review Furniture pricing strategy
-3. Focus on Office Supplies for margin improvement
-4. Maintain Technology investment
-
----
-
-## Future Enhancements
-
-- Real-time data connection
-- Automated refresh schedule
-- Tableau/Power BI version
-- Custom alerts/notifications
-- Streamlit interactive version
-
----
-
-## References
-
-- [Tableau Best Practices](https://www.tableau.com/learn/whitepapers/tableau-visual-guidebook)
-- [Financial Dashboard Examples](https://public.tableau.com/app/search/vizzes/finance)
-- [pandas Documentation](https://pandas.pydata.org/docs/)
+- Static snapshot of a public sample dataset; not connected to live data.
+- Profit Margin is profit over sales, not a gross margin, because costs are not in the data.
+- Charts are plain HTML/CSS and inline SVG; the monthly line shows each month's value on hover but there are no filters or drill-downs.

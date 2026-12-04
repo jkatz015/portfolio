@@ -1,0 +1,4 @@
+# Tested with Python 3.10, pandas 2.3.3, numpy 2.2.6, holidays 0.107
+pandas>=2.0
+numpy>=1.24
+holidays>=0.40

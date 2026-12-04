@@ -1,0 +1,458 @@
+---
+title: "Pizza Sales Analysis & Revenue Forecasting"
+subtitle: "Final Report"
+author: "Jonathan Katzmark"
+date: "December 2025"
+output:
+  html_document:
+    theme: null
+    highlight: null
+    mathjax: null
+    css: report-style.css
+    toc: true
+    toc_depth: 2
+    md_extensions: -tex_math_dollars
+    includes:
+      before_body: back-link.html
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE,
+  fig.width = 8,
+  fig.height = 4,
+  out.width = "100%"
+)
+
+library(tidyverse)
+library(lubridate)
+library(scales)
+library(readxl)
+library(forecast)
+library(knitr)
+library(kableExtra)
+
+theme_set(theme_minimal(base_size = 11))
+green <- "#4CAF50"
+grey  <- "#9E9E9E"
+
+# ---- Load data -------------------------------------------------------------
+pizza <- read_excel("../data/raw/Data Model - Pizza Sales.xlsx") %>%
+  mutate(
+    order_date  = as.Date(order_date),
+    # read_excel returns order_time as a date-time (1899-12-31 hh:mm:ss), so
+    # take the hour directly. (Parsing it with hms() returned NA for every row.)
+    order_hour  = hour(order_time),
+    day_of_week = wday(order_date, label = TRUE, abbr = FALSE, week_start = 1)
+  )
+
+orders <- pizza %>%
+  group_by(order_id) %>%
+  summarise(order_total = sum(total_price),
+            order_hour  = first(order_hour), .groups = "drop")
+
+total_revenue <- sum(pizza$total_price)
+n_orders      <- nrow(orders)
+
+# ---- Daily revenue on a full calendar --------------------------------------
+# The restaurant had no sales on some days. Keeping those days as missing (NA)
+# rather than dropping them keeps every 7-day cycle lined up with real weekdays.
+daily_revenue <- pizza %>%
+  group_by(order_date) %>%
+  summarise(revenue = sum(total_price), .groups = "drop")
+
+calendar <- tibble(order_date = seq(as.Date("2015-01-01"), as.Date("2015-12-31"), by = "day")) %>%
+  left_join(daily_revenue, by = "order_date")
+
+closed_days <- calendar$order_date[is.na(calendar$revenue)]
+
+# ---- Helpers ---------------------------------------------------------------
+pct  <- function(x, digits = 0) percent(x, accuracy = 10^-digits)
+usd  <- function(x) dollar(x, accuracy = 1)
+usdk <- function(x) paste0("$", round(x / 1000), "K")
+short_date <- function(d, weekday = FALSE) paste0(format(d, if (weekday) "%a %b " else "%b "), mday(d))  # %-d is not portable to Windows
+```
+
+# Why I Built This
+
+Having managed multi-concept restaurant operations, I've experienced the costly cycle of over-prepping inventory that spoils and under-stocking signature items during rush periods. I've watched prepped food go to waste in a slow week, and I've seen customers walk out when we ran out of popular items on a busy Friday night.
+
+This project asks what one year of point-of-sale data can tell a manager about staffing, inventory and short-term revenue, and where a purely statistical forecast stops being trustworthy.
+
+# Executive Summary
+
+```{r summary-numbers}
+hourly <- orders %>% count(order_hour, name = "total_orders")
+
+peak_hours   <- c(12, 13, 17, 18)  # the 12pm, 1pm, 5pm and 6pm hours (12-2pm and 5-7pm)
+peak_orders  <- mean(orders$order_hour %in% peak_hours)
+peak_revenue <- sum(orders$order_total[orders$order_hour %in% peak_hours]) / total_revenue
+open_hours   <- sum(hourly$total_orders >= 100)
+
+dow <- pizza %>%
+  group_by(day_of_week) %>%
+  summarise(revenue = sum(total_price), days = n_distinct(order_date), .groups = "drop") %>%
+  mutate(per_day = revenue / days)
+best_day  <- dow %>% slice_max(revenue)
+worst_day <- dow %>% slice_min(revenue)
+
+by_pizza <- pizza %>%
+  group_by(pizza_name) %>%
+  summarise(sold = sum(quantity), revenue = sum(total_price), .groups = "drop")
+top_sold    <- by_pizza %>% arrange(desc(sold))
+top_revenue <- by_pizza %>% slice_max(revenue)
+
+size_sales <- pizza %>%
+  group_by(pizza_size) %>%
+  summarise(sold = sum(quantity), revenue = sum(total_price), .groups = "drop") %>%
+  mutate(share_sold = sold / sum(sold), share_revenue = revenue / sum(revenue),
+         pizza_size = factor(pizza_size, levels = c("S", "M", "L", "XL", "XXL")))
+large <- size_sales %>% filter(pizza_size == "L")
+
+avg_order    <- mean(orders$order_total)
+median_order <- median(orders$order_total)
+share_at_least <- function(x) mean(orders$order_total >= x)
+```
+
+This report analyzes one year of sales from a pizza restaurant (2015) to understand customer behavior and forecast short-term revenue.
+
+**Key findings**
+
+- **Annual revenue:** `r usd(total_revenue)` from `r comma(n_orders)` orders
+- **Peak hours:** 12–2pm and 5–7pm. These 4 hours bring in `r pct(peak_revenue)` of revenue.
+- **Best day:** `r best_day$day_of_week` (`r usdk(best_day$revenue)` for the year); slowest is `r worst_day$day_of_week` (`r usdk(worst_day$revenue)`)
+- **Top seller:** `r top_sold$pizza_name[1]` by pizzas sold, essentially tied with `r top_sold$pizza_name[2]`
+- **Most popular size:** Large, `r pct(large$share_revenue)` of revenue (`r pct(large$share_sold)` of pizzas sold)
+- **Average order:** `r dollar(avg_order)` (the middle order is `r dollar(median_order)`)
+
+**Forecast performance**
+
+```{r backtest}
+# Test the model the way it would be used: every week, train on everything
+# before that week and forecast the next 7 days. 20 weeks, Aug to mid-Dec.
+y <- calendar$revenue
+
+forecast_week <- function(train_end) {
+  model  <- auto.arima(ts(y[1:train_end], frequency = 7))
+  fc     <- as.numeric(forecast(model, h = 7)$mean)
+  actual <- y[(train_end + 1):(train_end + 7)]
+  naive  <- y[(train_end - 6):train_end]          # same weekday, previous week
+  open   <- !is.na(actual)
+  tibble(
+    week_start = calendar$order_date[train_end + 1],
+    model_mape = mean(abs((actual[open] - fc[open]) / actual[open])),
+    model_mae  = mean(abs(actual[open] - fc[open])),
+    naive_mape = mean(abs((actual[open] - naive[open]) / actual[open]), na.rm = TRUE)
+  )
+}
+
+train_ends <- seq(which(calendar$order_date == as.Date("2015-07-30")),
+                  which(calendar$order_date == as.Date("2015-12-16")), by = 7)
+backtest <- map_dfr(train_ends, forecast_week)
+
+# Leave out the two weeks containing US holidays (Labor Day, Thanksgiving)
+holidays <- as.Date(c("2015-09-07", "2015-11-26"))
+backtest <- backtest %>%
+  mutate(holiday_week = map_lgl(week_start, ~ any(holidays >= .x & holidays <= .x + 6)))
+normal <- backtest %>% filter(!holiday_week)
+
+# Christmas week: train through Dec 24, forecast Dec 25-31
+xmas_end   <- which(calendar$order_date == as.Date("2015-12-24"))
+xmas_model <- auto.arima(ts(y[1:xmas_end], frequency = 7))
+xmas_fc    <- forecast(xmas_model, h = 7)
+xmas <- tibble(
+  date     = calendar$order_date[(xmas_end + 1):(xmas_end + 7)],
+  forecast = as.numeric(xmas_fc$mean),
+  actual   = y[(xmas_end + 1):(xmas_end + 7)]
+) %>% mutate(error = actual - forecast)
+xmas_open <- xmas %>% filter(!is.na(actual))
+xmas_mape <- mean(abs(xmas_open$error / xmas_open$actual))
+xmas_mae  <- mean(abs(xmas_open$error))
+```
+
+The 7-day forecast was tested on `r nrow(normal)` ordinary weeks. Its average error was **`r pct(mean(normal$model_mape))`** (ranging from `r pct(min(normal$model_mape))` to `r pct(max(normal$model_mape))`), better than the `r pct(mean(normal$naive_mape))` error of simply repeating the previous week. During Christmas week the error jumped to **`r pct(xmas_mape)`**. The model has no idea what a holiday is, which is the main lesson of this project.
+
+**Recommendations**
+
+1. Staff fully during 12–2pm and 5–7pm
+2. Run promotions on the slowest day (`r worst_day$day_of_week`)
+3. Keep ingredients for the top sellers always in stock
+4. Check how many orders a delivery minimum would turn away before setting one
+5. Add a holiday calendar to any future forecasting model
+
+# Business Questions
+
+This analysis answers six questions:
+
+1. What will total sales revenue be for the next 7 days?
+2. What are the peak hours for orders?
+3. Which day of the week has the highest sales?
+4. What is the best-selling pizza?
+5. What is the most popular pizza size?
+6. What is the average order value?
+
+# Dataset Overview
+
+**Source:** [Kaggle Pizza Restaurant Sales dataset](https://www.kaggle.com/datasets/shilongzhuang/pizza-sales)
+
+**Period:** January 1 – December 31, 2015 (the restaurant had no sales on `r length(closed_days)` days, including Christmas Day)
+
+**Size:** `r comma(nrow(pizza))` order line items
+
+```{r data-summary}
+tibble(
+  Metric = c("Total Orders", "Total Pizzas Sold", "Total Revenue", "Unique Pizza Types", "Days Open"),
+  Value  = c(comma(n_orders), comma(sum(pizza$quantity)), usd(total_revenue),
+             n_distinct(pizza$pizza_name), sum(!is.na(calendar$revenue)))
+) %>%
+  kable(align = c("l", "r")) %>%
+  kable_styling(full_width = TRUE)
+```
+
+# Key Findings
+
+## What are the peak hours for orders?
+
+```{r peak-hours}
+hourly %>%
+  mutate(peak = order_hour %in% peak_hours) %>%
+  ggplot(aes(x = order_hour, y = total_orders, fill = peak)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_manual(values = c(`TRUE` = green, `FALSE` = "#A5D6A7")) +
+  scale_x_continuous(breaks = seq(10, 23, 1),
+                     labels = function(h) format(strptime(h, "%H"), "%l%p") %>% str_trim()) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Orders by Hour of Day", x = "Hour order was placed", y = "Number of Orders")
+```
+
+**Answer:** The busiest hours are **12–2pm (lunch)** and **5–7pm (dinner)**. Those 4 hours account for `r pct(peak_orders)` of orders and `r pct(peak_revenue)` of revenue, out of about `r open_hours` hours the restaurant is busy each day.
+
+**Recommendation:** Staff fully during these windows and avoid scheduling breaks or prep work inside them.
+
+## Which day of the week has the highest sales?
+
+```{r day-of-week}
+dow %>%
+  ggplot(aes(x = day_of_week, y = revenue, fill = revenue)) +
+  geom_col(show.legend = FALSE) +
+  scale_fill_gradient(low = "#C8E6C9", high = green) +
+  scale_y_continuous(labels = dollar) +
+  labs(title = "Revenue by Day of Week", x = NULL, y = "Total Revenue (2015)")
+```
+
+**Answer:** **`r best_day$day_of_week`** has the highest sales (`r usdk(best_day$revenue)` for the year, about `r usd(best_day$per_day)` per day open). **`r worst_day$day_of_week`** is the slowest (`r usdk(worst_day$revenue)`, about `r usd(worst_day$per_day)` per day).
+
+**Recommendation:** Maximize Friday capacity (full inventory, full staff, no maintenance) and run promotions on Sundays. As an illustration, lifting Sunday sales by 10% would add about `r usdk(worst_day$revenue * 0.10)` a year.
+
+## What is the best-selling pizza?
+
+```{r best-pizza}
+top_sold %>%
+  head(10) %>%
+  ggplot(aes(x = reorder(pizza_name, sold), y = sold)) +
+  geom_col(fill = green) +
+  coord_flip() +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Top 10 Best-Selling Pizzas", x = NULL, y = "Pizzas Sold")
+```
+
+**Answer:** **`r top_sold$pizza_name[1]`** sold the most (`r comma(top_sold$sold[1])`), but the top three are nearly tied: `r top_sold$pizza_name[2]` sold `r comma(top_sold$sold[2])` and `r top_sold$pizza_name[3]` `r comma(top_sold$sold[3])`. By revenue, **`r top_revenue$pizza_name`** earns the most (`r usdk(top_revenue$revenue)`).
+
+**Recommendation:** Treat the top sellers as a group that must never run out, rather than focusing on a single pizza.
+
+## What is the most popular pizza size?
+
+```{r pizza-size}
+size_sales %>%
+  ggplot(aes(x = pizza_size, y = sold)) +
+  geom_col(fill = green) +
+  scale_y_continuous(labels = comma) +
+  labs(title = "Pizzas Sold by Size", x = "Size", y = "Pizzas Sold")
+```
+
+**Answer:** **Large** is the most popular size: `r pct(large$share_sold)` of pizzas sold and `r pct(large$share_revenue)` of revenue.
+
+**Recommendation:** Plan dough, boxes and pricing around Large pizzas first.
+
+## What is the average order value?
+
+```{r aov}
+orders %>%
+  ggplot(aes(x = order_total)) +
+  geom_histogram(binwidth = 5, fill = green, color = "white") +
+  geom_vline(xintercept = avg_order, color = "#d32f2f", linewidth = 1, linetype = "dashed") +
+  geom_vline(xintercept = median_order, color = "#555555", linewidth = 1, linetype = "dotted") +
+  scale_x_continuous(labels = dollar, limits = c(0, 150)) +
+  labs(title = "Distribution of Order Values",
+       subtitle = paste0("Average ", dollar(avg_order), " (dashed)  ·  Middle order ",
+                         dollar(median_order), " (dotted)"),
+       x = "Order Total", y = "Number of Orders")
+```
+
+**Answer:** The average order is **`r dollar(avg_order)`**, pulled up by a few large orders. The middle order is `r dollar(median_order)`.
+
+```{r minimums}
+tibble(minimum = c(20, 25, 30, 35, 40)) %>%
+  mutate(`Orders at or above it` = pct(map_dbl(minimum, share_at_least)),
+         `Orders it would turn away` = pct(1 - map_dbl(minimum, share_at_least)),
+         minimum = dollar(minimum)) %>%
+  rename(`Order minimum` = minimum) %>%
+  kable(align = c("l", "r", "r")) %>%
+  kable_styling(full_width = TRUE)
+```
+
+**Recommendation:** The data does not show which orders were deliveries, so it cannot set a delivery minimum on its own. It does show the trade-off: a $35 minimum would turn away `r pct(1 - share_at_least(35))` of orders, while $20 would turn away `r pct(1 - share_at_least(20))`. Set the minimum from the actual cost of a delivery, using this table to see what it costs in orders.
+
+# Revenue Forecast
+
+## Daily Revenue Trend
+
+```{r daily-trend}
+calendar %>%
+  ggplot(aes(x = order_date, y = revenue)) +
+  geom_line(color = green, linewidth = 0.4) +
+  scale_y_continuous(labels = dollar) +
+  scale_x_date(date_breaks = "2 months", date_labels = "%b") +
+  labs(title = "Daily Revenue (2015)", x = NULL, y = "Revenue")
+```
+
+Gaps in the line are days with no sales (`r paste(short_date(closed_days), collapse = ", ")`).
+
+## The Forecast Model
+
+The model is an ARIMA model, a standard statistical method that predicts each day from recent days and from the same weekday in earlier weeks. R's `auto.arima()` chooses its settings automatically. Days with no sales are kept on the calendar as blanks so that every 7-day cycle stays lined up with real weekdays.
+
+## How Accurate Is It in a Normal Week?
+
+To test it fairly, the model was re-trained each week on everything before that week, then asked to forecast the next 7 days. This was repeated for 20 weeks from August to mid-December. The two weeks containing Labor Day and Thanksgiving are shown but left out of the averages.
+
+```{r backtest-chart, fig.height = 3.5}
+backtest %>%
+  select(week_start, holiday_week, Model = model_mape, `Repeat last week` = naive_mape) %>%
+  pivot_longer(c(Model, `Repeat last week`), names_to = "method", values_to = "mape") %>%
+  ggplot(aes(x = week_start, y = mape, color = method)) +
+  geom_line(linewidth = 0.8) +
+  geom_point(aes(shape = holiday_week), size = 2.5) +
+  scale_color_manual(values = c(Model = green, `Repeat last week` = grey)) +
+  scale_shape_manual(values = c(`FALSE` = 16, `TRUE` = 1), labels = c("Normal week", "Holiday week")) +
+  scale_y_continuous(labels = percent) +
+  labs(title = "Weekly Forecast Error, Aug–Dec 2015", x = "Week starting", y = "Average error",
+       color = NULL, shape = NULL) +
+  theme(legend.position = "bottom")
+```
+
+```{r backtest-table}
+tibble(
+  Measure = c("Normal weeks tested", "Average error (model)", "Best and worst week (model)",
+              "Average miss in dollars per day (model)", "Average error (repeat last week)"),
+  Value = c(nrow(normal), pct(mean(normal$model_mape)),
+            paste(pct(min(normal$model_mape)), "to", pct(max(normal$model_mape))),
+            usd(mean(normal$model_mae)), pct(mean(normal$naive_mape)))
+) %>%
+  kable(align = c("l", "r")) %>%
+  kable_styling(full_width = TRUE)
+```
+
+In a normal week the forecast is typically off by about `r pct(mean(normal$model_mape))`, roughly `r usd(mean(normal$model_mae))` a day. That is useful for ordering and scheduling, and better than just repeating last week.
+
+## Christmas Week
+
+```{r xmas-table}
+xmas %>%
+  transmute(
+    Date     = short_date(date, weekday = TRUE),
+    Forecast = usd(forecast),
+    Actual   = ifelse(is.na(actual), "Closed", usd(actual)),
+    Error    = ifelse(is.na(actual), "—", usd(error))
+  ) %>%
+  kable(col.names = c("Date", "Forecast (USD)", "Actual (USD)", "Error (USD)"),
+        align = c("l", "r", "r", "r")) %>%
+  kable_styling(full_width = TRUE)
+```
+
+On the 6 days the restaurant was open, the forecast missed by **`r pct(xmas_mape)`** on average (about `r usd(xmas_mae)` a day), about `r round(xmas_mape / mean(normal$model_mape))` times its normal-week error.
+
+# Lessons Learned
+
+## Why the Forecast Missed
+
+**What happened:**
+
+- **Christmas Day closure.** The restaurant had no sales on December 25, so there is no actual to compare.
+```{r xmas-gaps}
+slump <- xmas_open %>% filter(date <= as.Date("2015-12-30")) %>% mutate(below = -error / forecast)
+nye   <- xmas_open %>% filter(date == as.Date("2015-12-31")) %>% mutate(above = error / forecast)
+```
+
+- **Post-holiday slump.** Sales on December 26–30 were `r pct(min(slump$below))`–`r pct(max(slump$below))` below the forecast as people ate at home with family.
+- **New Year's Eve spike.** December 31 came in `r pct(nye$above)` above the forecast.
+
+**Why the model couldn't predict this:**
+
+- It learned from ordinary weeks and has no information about holidays or events.
+- Christmas appears only once in a single year of data, so there is no pattern to learn.
+- The model knows "this is a Saturday," not "this is the day after Christmas."
+- Its weekly pattern is weak. The forecast stays close to the year's daily average (about `r usd(mean(y, na.rm = TRUE))`), which is why it looks almost flat.
+
+## How to Improve
+
+For a production forecasting system, I would:
+
+1. **Add a holiday calendar.** Flag holidays and the days around them as inputs to the model.
+2. **Handle holidays separately.** Train on ordinary weeks and plan holiday weeks from past holidays and manager judgment.
+3. **Use a model built for holidays.** Prophet, for example, takes a holiday list directly.
+4. **Bring in outside information.** Weather, local events and promotions all move demand.
+5. **Let managers override the forecast.** The people running the restaurant know when a week will be unusual.
+
+A forecast that ignores context can be worse than none, because it creates false confidence. Understanding the business behind the data matters as much as the model itself.
+
+# Summary of Recommendations
+
+```{r recommendations}
+tibble(
+  Finding = c(
+    "Peaks: 12–2pm and 5–7pm",
+    paste(best_day$day_of_week, "is the best day"),
+    paste(worst_day$day_of_week, "is the slowest day"),
+    "Top three pizzas nearly tied",
+    "Large is the most popular size",
+    paste("Middle order is", dollar(median_order)),
+    "Forecast misses holidays"
+  ),
+  Action = c(
+    "Full staffing during peaks",
+    "Maximize Friday capacity",
+    "Run Sunday promotions",
+    "Never run out of the top sellers",
+    "Plan dough, boxes and pricing around Large",
+    "Size any delivery minimum against the orders it turns away",
+    "Add holiday information to the model"
+  ),
+  `Supporting data` = c(
+    paste(pct(peak_revenue), "of revenue in 4 hours"),
+    paste(usdk(best_day$revenue), "for the year"),
+    paste(usdk(worst_day$revenue), "for the year"),
+    paste(comma(top_sold$sold[1]), "/", comma(top_sold$sold[2]), "/", comma(top_sold$sold[3]), "sold"),
+    paste(pct(large$share_revenue), "of revenue"),
+    paste("$35 minimum turns away", pct(1 - share_at_least(35))),
+    paste(pct(xmas_mape), "error at Christmas vs", pct(mean(normal$model_mape)), "normally")
+  )
+) %>%
+  kable(col.names = c("Finding", "Recommended Action", "Supporting Data")) %>%
+  kable_styling(full_width = TRUE)
+```
+
+# Conclusion
+
+One year of sales data gives a restaurant manager clear direction:
+
+- When to staff up (12–2pm and 5–7pm, Fridays)
+- What to keep in stock (the top-selling pizzas, Large sizes)
+- What a delivery minimum would really cost in lost orders
+- A 7-day forecast that is typically within about `r pct(mean(normal$model_mape))` in a normal week, with a known blind spot around holidays
+
+The Christmas-week miss was the most useful result. It shows exactly where a statistical model needs business knowledge, and how to give it that.
+
+<p class="footer">Data: Kaggle Pizza Restaurant Sales (2015) · Tools: R, tidyverse, forecast, ggplot2, R Markdown · Last updated `r paste0(format(Sys.Date(), "%B "), mday(Sys.Date()), format(Sys.Date(), ", %Y"))`</p>
