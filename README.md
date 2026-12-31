@@ -11,6 +11,7 @@ I'm a business analyst focused on stakeholder communication: I'm the bridge betw
 | 3 | [Executive Sales & Profit Dashboard](./projects/project-03-executive-dashboard/) | A one-page view of four years of retail sales and profit by region, category and customer, with monthly trends | Python |
 | 4 | [Restaurant Financial Model](./projects/project-04-financial-modeling/) | A linked income statement, balance sheet and cash flow model for a fictional restaurant, with three scenarios and sensitivity tables | Python, Excel |
 | 5 | [D.A.T.A. — Dashboard & Analytics Tool for Accounting](./projects/project-05-DATA/) | A cloud tool an accounting department could use: log in from any browser, upload a transaction export, and get cleaned data, totals and charts in a few clicks | Python, Streamlit, Plotly |
+| 6 | [Nonprofit Operations Portal — Live Demo](https://demo-portal-production-d3b15d61.up.railway.app/api/demo/enter?t=eyJuIjoiTGlua2VkSW4gcHJvZmlsZSIsImUiOjE4MzAzMTkxNDAwMDB9.B3xin5Q1v8Mk3S1go3HGJWMvz4zDsHCdCGozoJd8Tpc) | A working demo of the internal portal I built for a nonprofit as sole developer. Pick a role (executive director, HR manager, grants, supervisor or volunteer) and see the portal the way that person does. Every person and number in it is made up | Next.js, PostgreSQL, Railway |
 
 ## Contact
 
